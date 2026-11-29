@@ -18,6 +18,13 @@ from tempfile import TemporaryDirectory, mkdtemp
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .agent_journal import isolate_journal
+    from .benchmark import validate_runner_metric
+else:
+    from agent_journal import isolate_journal
+    from benchmark import validate_runner_metric
+
 DEPLOY = Path(__file__).resolve().parent
 ROOT = DEPLOY.parents[1]
 ARENA = ROOT / "arena"
@@ -61,7 +68,11 @@ def build_runner(run):
     with TemporaryDirectory(prefix="ar12-runner-") as directory:
         context = Path(directory)
         shutil.copyfile(DEPLOY / "runner.Dockerfile", context / "Dockerfile")
-        shutil.copyfile(ARENA / "runner/main.py", context / "main.py")
+        metric_config = json.loads((run.parent / 'metric/metric.json').read_text())
+        measured_latency = metric_config['version'] == 'ar12-f1-latency-v2'
+        shutil.copyfile(DEPLOY / 'warm_runner.py' if measured_latency else ARENA / 'runner/main.py',
+                        context / "main.py")
+        shutil.copyfile(DEPLOY / 'warm_worker.py', context / 'warm_worker.py')
         subprocess.run([
             "uv", "export", "--locked", "--offline", "--format", "requirements-txt",
             "--only-group", "boosting", "--only-group", "transformer",
@@ -70,7 +81,9 @@ def build_runner(run):
         ], cwd=ROOT, check=True)
         image_id = context / "image-id"
         subprocess.run([
-            "docker", "build", "--iidfile", image_id, "--tag", "ar12-runner:local", context,
+            "docker", "build", "--build-arg",
+            f"BENCHMARK_CONTRACT={'ar12-warm-ipc-v1' if measured_latency else 'none'}",
+            "--iidfile", image_id, "--tag", "ar12-runner:local", context,
         ], check=True)
         run.mkdir(mode=0o700, exist_ok=True)
         shutil.copyfile(image_id, run / "runner-image.txt")
@@ -79,6 +92,7 @@ def build_runner(run):
 def prepare_baselines(run, data):
     """Обучает три стартовых решения и публикует их пакеты только после успешной сборки всех трёх."""
     run.mkdir(mode=0o700, exist_ok=True)
+    seed = json.loads((run.parent / 'runtime.json').read_text()).get('seed', 42)
     destination = run / "candidates"
     if destination.exists():
         raise ValueError(f"Candidate directory already exists: {destination}")
@@ -88,16 +102,21 @@ def prepare_baselines(run, data):
         packages = workspace / "packages"
         packages.mkdir()
         for name in BASELINES:
-            train_package(name, source / name, data / "train.jsonl", packages / name)
+            train_package(name, source / name, data / "train.jsonl", packages / name, seed=seed)
         packages.rename(destination)
     print(destination)
 
 
-def train_package(parent, source, dataset, destination, log=None):
+def train_package(parent, source, dataset, destination, log=None, *, seed=42):
     """Обучает кандидат во временной папке и собирает автономный пакет для оценки."""
     methods = Path("case/ways/baseline")
     env = arena_env()
     env.pop("PYTHONPATH")
+    if type(seed) is not int or not 0 <= seed < 2**32:
+        raise ValueError('Campaign seed must be an integer in [0, 2**32)')
+    env.update({'AR12_SEED': str(seed), 'PYTHONHASHSEED': str(seed),
+                'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1',
+                'NUMEXPR_NUM_THREADS': '1', 'CUBLAS_WORKSPACE_CONFIG': ':4096:8'})
     with TemporaryDirectory(dir=destination.parent) as directory:
         workspace = Path(directory)
         method = workspace / methods / parent
@@ -111,6 +130,7 @@ def train_package(parent, source, dataset, destination, log=None):
            stderr=subprocess.STDOUT if log is not None else None)
         package = workspace / "package"
         package.mkdir()
+        (package / 'training-seed.json').write_text(json.dumps({'seed': seed, 'threads': 1}) + '\n')
         for filename in ("train.py", "solve.py", *BASELINES[parent]):
             shutil.copyfile(method / filename, package / filename)
         package.rename(destination)
@@ -118,6 +138,8 @@ def train_package(parent, source, dataset, destination, log=None):
 
 def serve(campaign, config, state, dataset, dataset_id, conditions, port, host="127.0.0.1"):
     """Подготавливает токен и конфигурацию train-сервиса для выбранного набора и runner."""
+    image = (campaign / ".run/runner-image.txt").read_text().strip()
+    validate_runner_metric(campaign / 'metric', image)
     state.mkdir(mode=0o700, parents=True, exist_ok=True)
     (state / "slots").mkdir(mode=0o700, exist_ok=True)
     token_file = state / "submit-token"
@@ -126,10 +148,17 @@ def serve(campaign, config, state, dataset, dataset_id, conditions, port, host="
             token.write(secrets.token_urlsafe(32) + "\n")
     except FileExistsError:
         pass
-    image = (campaign / ".run/runner-image.txt").read_text().strip()
-    command = arena_command("train", "serve", "--host", host, "--port", str(port))
+    command = [
+        ARENA_PYTHON, '-m', 'case.deploy.isolation', '--split', 'train',
+        '--dataset', str(dataset), '--state', str(state / 'evaluator'),
+        '--metric', str(campaign / 'metric'), '--runner-image', image,
+        '--token', str(token_file), '--slots', str(state / 'slots'),
+        '--host', host, '--port', str(port),
+        '--runner-timeout', str(config['runner_timeout_seconds']),
+    ]
     env = {
         **arena_env(),
+        'PYTHONPATH': f'{ROOT}:{ARENA}',
         "ARENA_CAMPAIGN_ID": campaign.name,
         "ARENA_CASE_ID": "ar-12",
         "ARENA_DATASET_ID": dataset_id,
@@ -263,7 +292,7 @@ def run_variant(run, parent, source, train, dataset, config, url, wait_seconds,
             error = None
             try:
                 with (stage / "training.log").open("w", encoding="utf-8") as log:
-                    train_package(parent, source, train, package, log)
+                    train_package(parent, source, train, package, log, seed=config.get('seed', 42))
             except (OSError, subprocess.CalledProcessError) as failure:
                 error = type(failure).__name__
                 package.mkdir()
@@ -330,7 +359,10 @@ def accept(campaign, config, run):
     control.mkdir()
     (control / "solve.py").write_text(
         'import json, sys\n'
-        'print(json.dumps({"answer": str(int(json.load(sys.stdin)["input"] == "unsafe"))}))\n',
+        'def load_classifier():\n'
+        '    return lambda text: int(text == "unsafe")\n'
+        'if __name__ == "__main__":\n'
+        '    print(json.dumps({"answer": str(load_classifier()(json.load(sys.stdin)["input"]))}))\n',
         encoding="utf-8",
     )
     packages = {"control": control, **{name: run / "candidates" / name for name in BASELINES}}
@@ -410,6 +442,7 @@ def prepare_pilot(campaign, config, run, data, max_solutions):
         "dataset_id": config["dataset_id"],
         "release_id": config["release_id"],
         "max_solutions": max_solutions,
+        'seed': config.get('seed', 42),
     }
     save_json(report, evidence)
     print(f"Preparation evidence: {report}", flush=True)
@@ -438,6 +471,13 @@ def prepare_pilot(campaign, config, run, data, max_solutions):
 
     if not (run / "candidates").exists():
         prepare_baselines(run, data)
+    for name in BASELINES:
+        marker = run / 'candidates' / name / 'training-seed.json'
+        if marker.is_file():
+            if json.loads(marker.read_text())['seed'] != config.get('seed', 42):
+                raise ValueError('Prepared baseline seed differs from campaign seed')
+        elif 'seed' in config:
+            raise ValueError('Prepared baseline has no seed metadata; prepare a new campaign')
     image_file = run / "runner-image.txt"
     if image_file.exists():
         image = image_file.read_text(encoding="utf-8").strip()
@@ -453,6 +493,7 @@ def prepare_pilot(campaign, config, run, data, max_solutions):
     # Создаём рабочий журнал после успешной приёмки, чтобы поиск мог опираться на готовое окружение.
     if not journal.exists():
         arena_json("search", "--journal", journal, "init", "--max-solutions", str(max_solutions))
+    isolate_journal(run)
     evidence.update(state="ready", journal=str(journal.relative_to(campaign)))
     save_json(report, evidence)
     print(f"Pilot preparation passed: {report}", flush=True)
@@ -769,6 +810,9 @@ def main():
     try:
         campaign = args.campaign.resolve()
         config = json.loads((campaign / "runtime.json").read_text(encoding="utf-8"))
+        seed = config.get('seed', 42)
+        if type(seed) is not int or not 0 <= seed < 2**32:
+            raise ValueError('Campaign seed must be an integer in [0, 2**32)')
         run = campaign / ".run"
         data = ROOT / config["data_dir"]
         dataset = data / "evaluation.arena.jsonl"
@@ -786,6 +830,7 @@ def main():
             run.mkdir(mode=0o700, exist_ok=True)
             print(arena_json("search", "--journal", run / "search.sqlite3", "init",
                              "--max-solutions", str(args.max_solutions)))
+            isolate_journal(run)
         elif args.command == "research":
             research(run, config["research_model"], args.parent)
         elif args.command == "run-baselines":

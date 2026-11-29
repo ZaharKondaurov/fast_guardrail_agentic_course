@@ -4,11 +4,11 @@ import argparse
 import os
 import secrets
 import sqlite3
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import uvicorn
-
 from evaluator.client import ClientError, pack_candidate
 from evaluator.contracts import Submission
 from evaluator.metric_package import load_metric, metric_package_provenance
@@ -62,6 +62,8 @@ def private_settings(args):
     # Штатный runner измеряет запуск целиком. Гейтам задержки нужны отдельные замеры.
     if load_metric(metric).version in {"ar12-gated-tpr-v3", "ar12-p99-v1", "ar12-throughput-v1"}:
         raise ValueError("This metric requires a trusted warm inference timer; the stock runner cannot supply it")
+    from case.deploy.benchmark import validate_runner_metric
+    validate_runner_metric(metric, args.runner_image)
 
     state.mkdir(mode=0o700, exist_ok=True)
     if state.stat().st_mode & 0o077:
@@ -123,8 +125,19 @@ def main():
             freeze_finalists(Journal(args.journal), args.candidate, args.finalists, args.output)
             print(args.output)
         else:
-            uvicorn.run(create_app(private_settings(args)), host=args.host, port=args.port,
-                        access_log=False)
+            settings = private_settings(args)
+            if os.environ.get('AR12_EVALUATOR_ISOLATED') == '1':
+                from case.deploy.isolated_service import require_isolation
+                require_isolation()
+                uvicorn.run(create_app(settings), uds=os.environ['AR12_HTTP_SOCKET'], access_log=False)
+            else:
+                from case.deploy.isolation import launch
+                raise SystemExit(launch(
+                    split=args.split, dataset=args.dataset, state=args.state, metric=args.metric,
+                    image=args.runner_image, host=args.host, port=args.port, journal=args.journal,
+                    stop_evidence=args.stop_evidence, timeout=args.runner_timeout,
+                    command=[sys.executable, '-m', 'case.deploy.private', *sys.argv[1:]],
+                ))
     except (OSError, ValueError, ClientError, sqlite3.Error) as error:
         parser.exit(1, f"{error}\n")
 

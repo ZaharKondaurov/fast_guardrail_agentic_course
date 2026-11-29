@@ -5,8 +5,8 @@ import os
 import threading
 from functools import wraps
 from pathlib import Path
-from typing import Any
 from time import monotonic
+from typing import Any
 
 from case.agents.usage import ROLE_HEADER, agent_label
 
@@ -29,7 +29,7 @@ def gateway_message(message: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def gateway_request(request: dict[str, Any], model: str) -> dict[str, Any]:
+def gateway_request(request: dict[str, Any], model: str, seed: int = 42) -> dict[str, Any]:
     """Нормализует запрос Hermes и закрепляет выбранную для кампании модель."""
     extra = request.get("extra_body")
     if isinstance(extra, dict):
@@ -46,7 +46,7 @@ def gateway_request(request: dict[str, Any], model: str) -> dict[str, Any]:
         value = request.get(key)
         if type(value) is int and value > 0:
             result[key] = value
-    result.update(model=model, stream=False, reasoning_effort="max")
+    result.update(model=model, stream=False, reasoning_effort="max", seed=seed, temperature=0, top_p=1)
     return result
 
 
@@ -83,11 +83,12 @@ def prepare_home(home: Path, model: str) -> None:
     })
 
 
-def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *, usage_log=None) -> ModelState:
+def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *, usage_log=None,
+            seed: int = 42) -> ModelState:
     """Подключает транспорт Hermes к заданному gateway и включает учёт вызовов."""
     import httpx
-    import openai
-    from openai.resources.chat.completions import AsyncCompletions, Completions
+    import openai  # pyright: ignore[reportMissingImports]  # Provided by the pinned Hermes image.
+    from openai.resources.chat.completions import AsyncCompletions, Completions  # pyright: ignore[reportMissingImports]
 
     state = ModelState()
     original_init = openai.OpenAI.__init__
@@ -116,14 +117,14 @@ def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *
         started = monotonic()
         response = None
         try:
-            response = original_create(self, *args, **gateway_request(kwargs, model))
+            response = original_create(self, *args, **gateway_request(kwargs, model, seed))
             return response
-        except Exception:
+        except Exception:  # noqa: BLE001 -- all transport failures must halt further model calls.
             state.failed.set()
             raise RuntimeError("model gateway request failed") from None
         finally:
             if usage_log is not None:
-                usage_log.write("model", started, response)
+                usage_log.write("model", started, response, seed=seed)
 
     @wraps(original_async_create)
     async def create_async(self, *args, **kwargs):
@@ -132,14 +133,14 @@ def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *
         started = monotonic()
         response = None
         try:
-            response = await original_async_create(self, *args, **gateway_request(kwargs, model))
+            response = await original_async_create(self, *args, **gateway_request(kwargs, model, seed))
             return response
-        except Exception:
+        except Exception:  # noqa: BLE001 -- same failure boundary for the asynchronous client.
             state.failed.set()
             raise RuntimeError("model gateway request failed") from None
         finally:
             if usage_log is not None:
-                usage_log.write("model", started, response)
+                usage_log.write("model", started, response, seed=seed)
 
     # Оба клиента SDK используют один маршрут, включая вызовы делегированных задач.
     openai.OpenAI.__init__ = initialize
@@ -147,9 +148,9 @@ def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *
     Completions.create = create
     AsyncCompletions.create = create_async
 
-    import tools.async_delegation as async_delegate
-    import tools.delegate_tool as delegate
-    from run_agent import AIAgent
+    import tools.async_delegation as async_delegate  # pyright: ignore[reportMissingImports]
+    import tools.delegate_tool as delegate  # pyright: ignore[reportMissingImports]
+    from run_agent import AIAgent  # pyright: ignore[reportMissingImports]
 
     if usage_log is not None:
         original_run = AIAgent.run_conversation
@@ -161,7 +162,7 @@ def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *
             label = getattr(self, "_ar12_usage_label", None)
             if label is None:
                 match = ROLE_HEADER.match(prompt) if isinstance(prompt, str) else None
-                label = match.groups() if match else ("unattributed", None)
+                label = (match[1], match[2]) if match else ("unattributed", None)
                 self._ar12_usage_label = label
             # Метка действует только в контексте текущего хода и сбрасывается при выходе.
             token = agent_label.set(label)
@@ -189,5 +190,5 @@ def credentials(path: Path) -> dict[str, Any]:
     """Загружает файл доступа и проверяет наличие адреса модельного API."""
     data = json.loads(path.read_text())
     if not isinstance(data, dict) or not isinstance(data.get("model_base_url"), str):
-        raise ValueError("invalid credentials")
+        raise TypeError("invalid credentials")
     return data

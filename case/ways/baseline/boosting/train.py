@@ -27,7 +27,7 @@ def main():
     chars.fit(texts)
     model = CatBoostClassifier(
         iterations=100, depth=6, learning_rate=0.1, border_count=32, rsm=0.1,
-        random_seed=SEED, thread_count=4, verbose=False, allow_writing_files=False,
+        random_seed=SEED, thread_count=1, verbose=False, allow_writing_files=False,
     )
     model.fit(features(texts, words, chars), labels)
     probabilities = model.predict_proba(features(heldout, words, chars), thread_count=1)[:, 1]

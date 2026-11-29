@@ -31,3 +31,10 @@ def test_does_not_set_default_budget_or_mutate_request():
     assert "max_completion_tokens" not in gateway_request({}, "model")
     gateway_request(request, "model")
     assert request == {"extra_body": {"max_completion_tokens": 8192}}
+
+
+def test_sampling_is_fixed_by_campaign_not_incoming_hermes_settings():
+    request = {'seed': 999, 'temperature': 1, 'extra_body': {'seed': 100, 'top_p': 0.5}}
+    result = gateway_request(request, 'model', seed=123)
+    assert (result['seed'], result['temperature'], result['top_p']) == (123, 0, 1)
+    assert request['seed'] == 999

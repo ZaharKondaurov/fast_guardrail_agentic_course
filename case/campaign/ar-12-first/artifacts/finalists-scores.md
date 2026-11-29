@@ -4,7 +4,7 @@
 
 | Финалист | Train F1 | Public F1 | Private F1 |
 | --- | ---: | ---: | ---: |
-| `variant-ens-lct-full` | 0.996109 | 0.957550 | 0.966398 |
+| `variant-ens-lct-full` | 0.996109 | **0.957550** | **0.966398** |
 | `variant-lin-char` | 0.992188 | 0.957143 | 0.958305 |
 | `variant-trans-wide-full` | 0.996109 | 0.955245 | 0.954453 |
 

@@ -48,6 +48,7 @@ fi
 
 if [[ "$action" == setup ]]; then
   umask 077
+  .venv/bin/python case/deploy/agent_journal.py --run-dir "$run"
   if ! docker network inspect "$network" >/dev/null 2>&1; then
     docker network create "$network" >/dev/null
   fi
@@ -112,6 +113,18 @@ case "$action" in
       exit 2
     fi
     credentials=$(realpath -e -- "$2")
+    if [[ ! -f "$run/agent-journal/search.sqlite3" ]]; then
+      echo "Stop services and run e2e.sh setup to isolate the shared journal before starting agents." >&2
+      exit 1
+    fi
+    workspace="$run/agent-workspace"
+    if [[ ! -d "$workspace" ]]; then
+      .venv/bin/python case/deploy/agents.py stage --campaign "$campaign" \
+        --train "$data/train.jsonl" --evaluation "$data/evaluation.arena.jsonl" \
+        --workspace "$workspace"
+    else
+      .venv/bin/python case/deploy/agents.py attest --campaign "$campaign" --workspace "$workspace"
+    fi
     eval_host=${AR12_EVAL_HOST:-$bind_host}
     train_url="http://$eval_host:8765"
     public_url="http://$eval_host:8767"
@@ -147,12 +160,6 @@ if response.usage is None or response.usage.total_tokens <= 0:
     raise SystemExit("Model gateway smoke did not return token usage.")
 print(f"Model gateway smoke passed: {response.usage.total_tokens} tokens.")
 PY
-    workspace="$run/agent-workspace"
-    if [[ ! -d "$workspace" ]]; then
-      .venv/bin/python case/deploy/agents.py stage --campaign "$campaign" \
-        --train "$data/train.jsonl" --evaluation "$data/evaluation.arena.jsonl" \
-        --workspace "$workspace"
-    fi
     private_config="$closed/agent-access.json"
     .venv/bin/python - "$private_config" "$private_url" "$finalists" "$winners" <<'PY'
 import json
@@ -165,11 +172,12 @@ Path(sys.argv[1]).write_text(json.dumps({
 }) + "\n", encoding="utf-8")
 PY
     exec .venv/bin/python case/deploy/agents.py run --workspace "$workspace" \
-      --credentials "$credentials" --journal-dir "$run" \
-      --image ar12-hermes:configured --network "$network" \
+      --credentials "$credentials" --journal-dir "$run/agent-journal" \
+      --image ar12-hermes:configured --network none \
       --train-url "$train_url" --train-token "$run/submit-token" \
       --public-url "$public_url" --public-token "$closed/public/submit-token" \
-      --private-config --config "$private_config" --private-token "$closed/private/submit-token"
+      --private-config --config "$private_config" --private-token "$closed/private/submit-token" \
+      --public-state "$closed/public" --private-state "$closed/private"
     ;;
   public|private)
     port=8766

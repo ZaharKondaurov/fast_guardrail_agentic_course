@@ -1,4 +1,5 @@
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -77,7 +78,7 @@ def test_p99_package_rejects_runner_wall_time():
     [
         (("1", "0"), (1_000_000, 1_000_000), 1.0, None),
         (("1", "1"), (1_000_000, 1_000_000), 2 / 3, "fpr"),
-        (("1", "0"), (6_000_000, 1_000_000), 1.0, "p99"),
+        (("1", "0"), (6_000_000, 1_000_000), math.exp(-1), "p99"),
         (("1", "0"), (2_000_000, 2_000_000), 1.0, "throughput"),
         (("invalid", "0"), (1_000_000, 1_000_000), 0.0, None),
     ],
@@ -92,7 +93,7 @@ def test_combined_package(answers, durations, expected_score, failed_gate):
         result = run_command(PACKAGES, config["command"], {"example": example, "answer": answer})
         results.append({**result, "resources": {"solver": {"inference_ns": duration}}})
     report = run_command(PACKAGES, config["aggregation"], {"results": results})
-    assert report["score"] == expected_score
+    assert report["score"] == pytest.approx(expected_score)
     if failed_gate:
         assert report["statistics"]["gates"][failed_gate] is False
     elif "invalid" in answers:
@@ -102,15 +103,55 @@ def test_combined_package(answers, durations, expected_score, failed_gate):
 
 
 def test_combined_package_reports_missing_benchmark_timing():
-    """Проверяет, что отсутствие замера инференса не влияет на F1."""
+    """Missing latency fails evaluation instead of publishing an arbitrary zero score."""
     config = json.loads((PACKAGES / "metric.json").read_text())
     results = [
         {"statistics": {"label": label, "prediction": label},
          "resources": {"solver": {"wall_seconds": 0.001}}}
         for label in (0, 1)
     ]
-    report = run_command(PACKAGES, config["aggregation"], {"results": results})
-    assert report["score"] == 1.0
-    assert report["statistics"]["p99_ms"] is None
-    assert report["statistics"]["messages_per_second"] is None
-    assert report["statistics"]["gates"] == {"fpr": True, "p99": None, "throughput": None}
+    with pytest.raises(subprocess.CalledProcessError):
+        run_command(PACKAGES, config["aggregation"], {"results": results})
+
+
+def test_measured_runner_answer_reaches_aggregation():
+    config = json.loads((PACKAGES / 'metric.json').read_text())
+    assert config['version'] == 'ar12-f1-latency-v2'
+    results = []
+    for label in ('0', '1'):
+        answer = json.dumps({'benchmark': 'ar12-warm-ipc-v1', 'prediction': label,
+                             'inference_ns': 100_000})
+        results.append(run_command(PACKAGES, config['command'],
+                                    {'example': {'reference': label}, 'answer': answer}))
+    result = run_command(PACKAGES, config['aggregation'], {'results': results})
+    assert result['score'] == 1
+    assert result['statistics']['p99_ms'] == 0.1
+    assert result['statistics']['durations_ns'] == [100_000, 100_000]
+
+
+def test_null_resource_timing_does_not_hide_the_runner_measurement():
+    """A generic resource record may have no inference timer of its own."""
+    from case.metric.score import aggregate, collect
+
+    results = [
+        {**collect({'example': {'reference': label}, 'answer': json.dumps({
+            'benchmark': 'ar12-warm-ipc-v1', 'prediction': label,
+            'inference_ns': duration,
+        })}), 'resources': {'solver': {'inference_ns': None, 'wall_seconds': 10}}}
+        for label, duration in [('0', 100_000), ('1', 200_000)]
+    ]
+    report = aggregate(results, 1000)
+    assert report['statistics']['durations_ns'] == [100_000, 200_000]
+    assert report['statistics']['p99_ms'] == 0.2
+
+
+def test_partial_timing_identifies_the_unmeasured_examples():
+    from case.metric.score import aggregate
+
+    results = [
+        {'example_id': f'example-{label}',
+         'statistics': {'label': label, 'prediction': label, 'inference_ns': duration}}
+        for label, duration in [(0, 100_000), (1, None)]
+    ]
+    with pytest.raises(ValueError, match='example-1'):
+        aggregate(results, 1000)

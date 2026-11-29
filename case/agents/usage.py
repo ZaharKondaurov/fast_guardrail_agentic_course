@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from time import monotonic
 
-agent_label = ContextVar("agent_label", default=("unattributed", None))
+agent_label: ContextVar[tuple[str, str | None]] = ContextVar("agent_label", default=("unattributed", None))
 ROLE_HEADER = re.compile(r"^ARENA_ROLE: (researcher|reviewer)\s+ARENA_TASK: ([\w.-]{1,100})(?:\s|$)")
 
 
@@ -17,7 +17,7 @@ class UsageLog:
         self.path = path
         self.lock = threading.Lock()
 
-    def write(self, event, started, response=None):
+    def write(self, event, started, response=None, *, seed=None):
         """Добавляет событие с ролью, временем и подтверждённым расходом без текста запроса."""
         role, task = agent_label.get()
         usage = getattr(response, "usage", None)
@@ -29,6 +29,9 @@ class UsageLog:
         if event == "model":
             row["total_tokens"] = tokens if type(tokens) is int and tokens >= 0 else None
             row["generation_id"] = getattr(response, "id", None)
+            row['seed'] = seed
+            row['model'] = getattr(response, 'model', None)
+            row['system_fingerprint'] = getattr(response, 'system_fingerprint', None)
         with self.lock, self.path.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(row) + "\n")
 
