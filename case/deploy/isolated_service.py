@@ -16,7 +16,7 @@ def require_isolation():
 
 def main():
     require_isolation()
-    from evaluator.train import TrainSettings, create_app
+    from case.evaluation.train import TrainSettings, create_app
     uvicorn.run(create_app(TrainSettings.from_env()), uds=os.environ['AR12_HTTP_SOCKET'],
                 access_log=False)
 

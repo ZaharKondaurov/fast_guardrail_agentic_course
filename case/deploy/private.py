@@ -13,7 +13,9 @@ from evaluator.client import ClientError, pack_candidate
 from evaluator.contracts import Submission
 from evaluator.metric_package import load_metric, metric_package_provenance
 from evaluator.search import Journal
-from evaluator.service import Settings, create_app
+from evaluator.service import Settings
+
+from case.evaluation.service import create_app
 
 ROOT = Path(__file__).resolve().parents[2]
 

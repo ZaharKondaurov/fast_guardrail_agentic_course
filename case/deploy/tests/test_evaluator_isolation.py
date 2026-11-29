@@ -10,7 +10,7 @@ from evaluator.runner import DockerRunner
 
 from case.deploy.arena import serve
 from case.deploy.isolated_service import require_isolation
-from case.deploy.isolation import launch, sandbox_command
+from case.deploy.isolation import ROOT, launch, sandbox_command
 from case.deploy.runner_proxy import RunnerPolicy
 
 IMAGE = 'sha256:' + 'a' * 64
@@ -47,6 +47,10 @@ def test_mounts_contain_only_the_selected_split(inputs, split):
     assert all(str(datasets / f'{other}.jsonl') not in sources
                for other in ('train', 'public', 'private') if other != split)
     assert str(journal) in sources and str(journal.parent) not in sources
+    extension = str(ROOT / 'case/evaluation')
+    assert extension in sources
+    assert command[command.index(extension) - 1] == '--ro-bind'
+    assert str(ROOT / 'case') not in sources
     assert '--unshare-all' in command and '--share-net' not in command
     assert '/var/run/docker.sock' not in sources
     assert '--clearenv' in command

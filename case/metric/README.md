@@ -47,7 +47,7 @@ python3 case/metric/score.py --train-report 1000 < train-result.json
 
 Закрытый API `public` возвращает только общий score и статус.
 
-Для оператора полный набор F1, TPR, FPR, precision/recall, p99, throughput, `latency_penalty` и TP/FP/TN/FN сохраняется внутри каталога состояния оценщика: `details/<candidate_id>.json` → `aggregation.statistics`, а также `record.json` → `scores[*].statistics`. Эти поля не входят в ответы public/private API или общий public-трекинг. На train сохраняется открытая подробная диагностика. Это применяется к новым оценкам; старые файлы результатов автоматически не дополняются.
+Для оператора полный набор F1, TPR, FPR, precision/recall, p99, throughput, `latency_penalty` и TP/FP/TN/FN сохраняется внутри каталога состояния оценщика: `details/<candidate_id>.json` → `aggregation.statistics`, а также `record.json` → `scores[*].statistics`. Эти поля не входят в ответы public/private API или общий public-трекинг. На train сохраняется открытая подробная диагностика. Поддержка реализована в [расширениях проекта](../evaluation/README.md), без правок `arena/`. Это применяется к новым оценкам; старые файлы результатов автоматически не дополняются.
 
 Исследователь и ревьюер сообщают score отдельно от сырого F1, численные p99/throughput и `latency_penalty` для каждого изменения. Ранжирование ведётся по `F1 * exp(-max(p99_ms - 5, 0))`. Признаки, длина контекста, число моделей и каскады требуют повторного бенчмарка. Throughput не используется для фильтрации кандидатов. Public возвращает только score и статус; диагностика изучается на train. Private возвращает агентам только статус.
 

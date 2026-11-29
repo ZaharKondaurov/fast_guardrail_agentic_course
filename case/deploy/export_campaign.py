@@ -80,7 +80,14 @@ def evaluation_records(state: Path | None):
         if not re.fullmatch(r'[0-9a-f]{64}', dataset.name) or not dataset.is_dir():
             continue
         paths = [dataset / 'record.json']
-        paths.extend(child / 'record.json' for child in sorted(dataset.iterdir())
+        # Arena public runs live at <dataset>/public/<batch>/, unlike private's dataset record.
+        roots = [dataset]
+        public = dataset / 'public'
+        if public.is_symlink():
+            raise ValueError('Linked evaluator records are forbidden')
+        if public.is_dir():
+            roots.append(public)
+        paths.extend(child / 'record.json' for root in roots for child in sorted(root.iterdir())
                      if re.fullmatch(r'[0-9a-f]{64}', child.name) and child.is_dir())
         for path in paths:
             if path.is_file():

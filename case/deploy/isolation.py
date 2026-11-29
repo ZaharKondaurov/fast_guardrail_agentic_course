@@ -56,6 +56,8 @@ def sandbox_command(*, dataset, state, metric, journal, token, slots, stop_evide
     for name in ('runner_proxy.py', 'isolated_service.py', 'private.py', 'benchmark.py'):
         path = ROOT / 'case/deploy' / name
         sandbox.extend(['--ro-bind', str(path), str(path)])
+    extension = ROOT / 'case/evaluation'
+    sandbox.extend(['--ro-bind', str(extension), str(extension)])
     for path in (dataset, metric, journal, token):
         if path is not None:
             sandbox.extend(['--ro-bind', str(path), str(path)])
