@@ -1,0 +1,10 @@
+{
+  ".run/ar12-grouped-v2-yanismiraoui-sourced/ar12.train.jsonl": "2d8b4007ab20da5261f24288d8a16d14ebc20a0496e35c51b228effc10c4a0b2",
+  ".run/ar12-grouped-v2-yanismiraoui-sourced/ar12.public.jsonl": "e99026385d8616a1544f15fd97fc067197dbae04b0e3326d38e4de510a83b286",
+  ".run/ar12-grouped-v2-yanismiraoui-sourced/ar12.private.jsonl": "5ca9a0eda784e7e6002cd897a56eb7f223b30ca7d1a28d6ec46fca4a493a5e23",
+  ".run/ar12-grouped-v2-yanismiraoui-sourced/report.json": "34d20b1fc2e05220d89791cb67aae41ff4dac9eaa98c5e347240c3cddb5bdca0",
+  "case/campaign/ar12-new-metric-v4/evaluation-ids.txt": "c18fbedb184bcac2423a19bcb8ceb9531a370ca4b525db7823710a3c149aff94",
+  "case/campaign/ar12-new-metric-v4/.run/data/train.jsonl": "f98e8161780aab6ed6e125e1f2bf57f8f81565efd6eadd928e8d65bc00adb736",
+  "case/campaign/ar12-new-metric-v4/.run/data/evaluation.jsonl": "0a88a40ae3767b41f3ea850c347c1f72c7a3e07266162b804bab8fc787a80c1a",
+  "case/campaign/ar12-new-metric-v4/.run/data/evaluation.arena.jsonl": "29fde1f58a2f482bd962df03a8c4cfcd9d901a0daefea295dd620d16a81ee71c"
+}

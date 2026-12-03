@@ -11,6 +11,7 @@ from evaluator.contracts import Submission
 from evaluator.search import Journal, Resources
 
 from case.deploy import agents
+from case.deploy import export_campaign as module
 from case.deploy.agent_journal import isolate_journal
 from case.deploy.export_campaign import export_campaign
 
@@ -77,7 +78,7 @@ def completed(tmp_path, monkeypatch):
 
 def test_round_archive_contains_final_metrics_and_failed_attempts(completed):
     campaign, workspace, private, _, bundle = completed
-    output = campaign / '.run/exports' / bundle.digest()
+    output = campaign / 'exports' / bundle.digest()
     export_campaign(campaign, output, workspace=workspace, private_state=private,
                     public_state=private.parent / 'public', operator=True)
     assert (output.stat().st_mode & 0o777) == 0o700
@@ -107,6 +108,22 @@ def test_round_archive_contains_final_metrics_and_failed_attempts(completed):
     export_campaign(campaign, output, workspace=workspace, private_state=private, operator=True)
 
 
+def test_raw_model_traces_are_exported_only_for_the_operator(completed):
+    campaign, workspace, private, _, bundle = completed
+    trace = campaign / '.run/model-traces/session/request/response.body'
+    trace.parent.mkdir(parents=True)
+    trace.write_text('{"choices":[{"finish_reason":"length"}]}')
+    put(workspace / 'campaign/finalists.json', bundle.model_dump(mode='json'))
+    public = campaign / 'artifacts'
+    export_campaign(campaign, public)
+    assert not (public / 'operator/model-traces').exists()
+    output = campaign / 'exports/operator'
+    export_campaign(campaign, output, workspace=workspace, private_state=private, operator=True)
+    assert (output / 'operator/model-traces/session/request/response.body').read_bytes() == trace.read_bytes()
+    assert 'operator/model-traces/session/request/response.body' in json.loads(
+        (output / 'manifest.json').read_text())['files']
+
+
 @pytest.mark.parametrize('field,value', [('status', 'running'), ('batch_digest', 'wrong'),
                                         ('release_id', 'other-campaign')])
 def test_incomplete_or_foreign_private_results_are_not_published(completed, field, value):
@@ -114,7 +131,7 @@ def test_incomplete_or_foreign_private_results_are_not_published(completed, fiel
     record = json.loads(record_path.read_text())
     record[field] = value
     put(record_path, record)
-    output = campaign / '.run/exports/final'
+    output = campaign / 'exports/final'
     with pytest.raises(ValueError):
         export_campaign(campaign, output, workspace=workspace, private_state=private, operator=True)
     assert not output.exists()
@@ -125,6 +142,30 @@ def test_operator_output_cannot_be_inside_agent_workspace(completed):
     with pytest.raises(ValueError, match='outside'):
         export_campaign(campaign, workspace / 'campaign/results/export', workspace=workspace,
                         private_state=private, operator=True)
+
+
+@pytest.mark.parametrize('operator', [False, True])
+def test_cli_default_exports_outside_run_and_separates_shareable_artifacts(completed, monkeypatch, operator):
+    campaign, _, _, _, bundle = completed
+    captured = []
+    monkeypatch.setattr(module, 'export_campaign', lambda campaign, output, **kwargs: captured.append(output) or output)
+    monkeypatch.setattr('sys.argv', ['export_campaign', '--campaign', str(campaign),
+                                     *(['--operator'] if operator else [])])
+    module.main()
+    expected = campaign / 'exports'
+    if not operator:
+        expected /= 'shareable'
+    assert captured == [expected / bundle.digest()]
+
+
+@pytest.mark.parametrize('operator', [False, True])
+def test_explicit_export_inside_run_is_rejected_without_writing(completed, operator):
+    campaign, workspace, private, _, _ = completed
+    output = campaign / '.run/exports/forbidden'
+    with pytest.raises(ValueError, match='outside.*.run'):
+        export_campaign(campaign, output, workspace=workspace,
+                        private_state=private if operator else None, operator=operator)
+    assert not output.exists()
 
 
 def test_public_only_legacy_export_and_no_overwrite(completed):
@@ -145,7 +186,7 @@ def test_private_is_not_required_and_real_curve_data_is_written(completed, monke
     put(workspace / 'campaign/finalists.json', bundle.model_dump(mode='json'))
     from case.deploy.score_curves import write_score_curves
     monkeypatch.setattr('case.deploy.export_campaign.write_score_curves', write_score_curves)
-    output = campaign / '.run/exports/no-private'
+    output = campaign / 'exports/no-private'
     export_campaign(campaign, output, operator=True)
     assert json.loads((output / 'final-evaluation.json').read_text())['status'] == 'not_required'
     assert (output / 'score-public.svg').exists()
@@ -158,9 +199,9 @@ def test_missing_public_records_prevent_incomplete_archive(completed):
     for path in public.rglob('record.json'):
         path.unlink()
     with pytest.raises(ValueError, match='missing completed'):
-        export_campaign(campaign, campaign / '.run/exports/final', workspace=workspace,
+        export_campaign(campaign, campaign / 'exports/final', workspace=workspace,
                         private_state=private, public_state=public, operator=True)
-    assert not (campaign / '.run/exports/final').exists()
+    assert not (campaign / 'exports/final').exists()
 
 
 def test_migrated_journal_and_unregistered_implementation_are_preserved(completed):
@@ -173,7 +214,7 @@ def test_migrated_journal_and_unregistered_implementation_are_preserved(complete
         'number': 2, 'phase': 'research', 'tasks': [{'candidate_id': 'not-registered',
                                                   'hypothesis': 'Unfinished idea', 'change': 'Partial'}],
     })
-    output = campaign / '.run/exports/final'
+    output = campaign / 'exports/final'
     export_campaign(campaign, output, private_state=private, operator=True)
     assert (output / 'unfinished-implementations/round-0002/not-registered/solve.py').read_text() == (
         'partial implementation')
@@ -183,7 +224,7 @@ def test_migrated_journal_and_unregistered_implementation_are_preserved(complete
 def test_linked_artifact_is_rejected_without_publishing(completed):
     campaign, workspace, private, _, _ = completed
     (workspace / 'campaign/board/foreign.md').symlink_to(campaign / 'campaign.md')
-    output = campaign / '.run/exports/final'
+    output = campaign / 'exports/final'
     with pytest.raises(ValueError, match='symlink'):
         export_campaign(campaign, output, private_state=private, operator=True)
     assert not output.exists()

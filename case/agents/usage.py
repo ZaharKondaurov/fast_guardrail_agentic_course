@@ -40,8 +40,16 @@ def summarize(directory: Path):
     """Суммирует время и токены по ролям и задачам с отдельным учётом пропусков."""
     groups = {}
     for path in sorted(directory.glob("*.usage.jsonl")):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        for index, line in enumerate(lines):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                if index != len(lines) - 1 or line.endswith('\n'):
+                    raise
+                # A killed writer can leave an unfinished final event; never treat its usage as zero.
+                row = {'role': 'unattributed', 'task': None, 'event': 'model',
+                       'seconds': 0.0, 'total_tokens': None}
             key = (row["role"], row["task"])
             totals = groups.setdefault(key, {
                 "role": key[0], "task": key[1], "calls": 0, "known_tokens": 0,

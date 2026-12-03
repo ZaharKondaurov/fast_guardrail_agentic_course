@@ -1,6 +1,7 @@
 """Launch one split evaluator in a filesystem, PID and network namespace."""
 
 import argparse
+import json
 import os
 import selectors
 import shutil
@@ -40,7 +41,7 @@ def cleanup_on_termination():
 
 
 def sandbox_command(*, dataset, state, metric, journal, token, slots, stop_evidence,
-                    client, proxy, http_socket, command, env):
+                    client, proxy, http_socket, command, env, performance_state=None, split='train'):
     """Bind individual inputs; never expose the repository, shared datasets, home or Docker socket."""
     sandbox = ['bwrap', '--die-with-parent', '--new-session', '--unshare-all', '--cap-drop', 'ALL',
                '--clearenv', '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp']
@@ -53,7 +54,8 @@ def sandbox_command(*, dataset, state, metric, journal, token, slots, stop_evide
     for path in (Path('/etc/ld.so.cache'), ARENA / '.venv', ARENA / 'evaluator'):
         if path.exists():
             sandbox.extend(['--ro-bind', str(path), str(path)])
-    for name in ('runner_proxy.py', 'isolated_service.py', 'private.py', 'benchmark.py'):
+    for name in ('runner_proxy.py', 'isolated_service.py', 'private.py', 'benchmark.py', 'warm_runner.py',
+                 'upload_limits.py'):
         path = ROOT / 'case/deploy' / name
         sandbox.extend(['--ro-bind', str(path), str(path)])
     extension = ROOT / 'case/evaluation'
@@ -66,6 +68,9 @@ def sandbox_command(*, dataset, state, metric, journal, token, slots, stop_evide
     for path in (state, slots):
         if path is not None:
             sandbox.extend(['--bind', str(path), str(path)])
+    if performance_state is not None:
+        sandbox.extend(['--bind' if split == 'train' else '--ro-bind',
+                        str(performance_state), str(performance_state)])
     if not (client.parent == proxy.parent == http_socket.parent):
         raise ValueError('Evaluator control sockets must have one dedicated directory')
     sandbox.extend(['--bind', str(client.parent), '/run/ar12'])
@@ -78,6 +83,8 @@ def sandbox_command(*, dataset, state, metric, journal, token, slots, stop_evide
     })
     for key, value in sorted(values.items()):
         sandbox.extend(['--setenv', key, value])
+    if performance_state is not None:
+        sandbox.extend(['--setenv', 'AR12_PERFORMANCE_DIR', str(performance_state)])
     return [*sandbox, '--chdir', str(ROOT), '--remount-ro', '/', '--', *map(str, command)]
 
 
@@ -115,7 +122,8 @@ class HttpRelayRequest(socketserver.BaseRequestHandler):
 
 
 def launch(*, split, dataset, state, metric, image, host, port, command,
-           journal=None, token=None, slots=None, stop_evidence=None, env=None, timeout=30):
+           journal=None, token=None, slots=None, stop_evidence=None, env=None, timeout=30,
+           performance_state=None):
     if shutil.which('bwrap') is None:
         raise ValueError('Install bubblewrap: evaluators must not fall back to unrestricted host access')
     docker = shutil.which('docker')
@@ -130,6 +138,11 @@ def launch(*, split, dataset, state, metric, image, host, port, command,
             if connection.execute('PRAGMA journal_mode').fetchone()[0] == 'wal':
                 raise ValueError('Use a rollback-mode journal for an isolated read-only single-file mount')
     state.mkdir(parents=True, mode=0o700, exist_ok=True)
+    if performance_state is not None:
+        from case.deploy.benchmark import validate_performance_directory
+        performance_state = performance_state.resolve()
+        performance_state.mkdir(mode=0o700, parents=True, exist_ok=True)
+        validate_performance_directory(performance_state)
     reservation = f'{split}\n{dataset}\n'
     marker = state / 'isolation-split'
     try:
@@ -154,7 +167,10 @@ def launch(*, split, dataset, state, metric, image, host, port, command,
         client.write_text(f'#!{sys.executable}\nfrom case.deploy.runner_proxy import client_main\n'
                           'raise SystemExit(client_main())\n')
         client.chmod(0o500)
-        broker = stack.enter_context(RunnerBroker(proxy, RunnerPolicy(state, image), docker, timeout))
+        broker = stack.enter_context(RunnerBroker(
+            proxy, RunnerPolicy(state, image, allow_performance=split == 'train',
+                                allow_persistent=json.loads((metric / 'metric.json').read_text())['version']
+                                in {'ar12-f1-latency-v4', 'ar12-f1-latency-v5'}), docker, timeout))
         relay = stack.enter_context(HttpRelay((host, port), http_socket))
         for server in (broker, relay):
             thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -164,6 +180,7 @@ def launch(*, split, dataset, state, metric, image, host, port, command,
             dataset=dataset, state=state, metric=metric, journal=journal, token=token,
             slots=slots, stop_evidence=stop_evidence, client=client, proxy=proxy,
             http_socket=http_socket, command=command, env=env or os.environ,
+            performance_state=performance_state, split=split,
         )
         with cleanup_on_termination():
             try:
@@ -183,6 +200,7 @@ def main():
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--runner-timeout', type=float, default=30)
+    parser.add_argument('--performance-state', type=Path)
     args = parser.parse_args()
     if args.split != 'train':
         raise ValueError('Closed evaluators use case.deploy.private serve')
@@ -191,6 +209,7 @@ def main():
         image=args.runner_image, host=args.host, port=args.port, journal=args.journal,
         token=args.token, slots=args.slots, stop_evidence=args.stop_evidence,
         timeout=args.runner_timeout,
+        performance_state=args.performance_state,
         command=[sys.executable, '-m', 'case.deploy.isolated_service'],
     )
 

@@ -2,6 +2,7 @@
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -161,3 +162,35 @@ def test_failed_seed_initialization_never_executes_user_code(tmp_path):
     assert result.returncode == 78
     assert result.stdout == ''
     assert 'broken numerical library' in result.stderr
+
+
+def test_training_child_keeps_the_execution_lease_after_controller_death(tmp_path):
+    root = Path(__file__).resolve().parents[3]
+    program = '''import sys
+from pathlib import Path
+from case.agents.seeded_execution import SeededExecution
+code = 'import os,time;from pathlib import Path;Path("ready").write_text(str(os.getpid()));time.sleep(0.6);Path("finished").touch()'
+SeededExecution(Path(sys.argv[1]),17,python=sys.executable).handle({'argv':['-c',code]})
+'''
+    parent = subprocess.Popen([sys.executable, '-c', program, str(tmp_path)],
+                              env={**os.environ, 'PYTHONPATH': str(root)})
+    try:
+        deadline = time.monotonic() + 5
+        while not (tmp_path / 'ready').exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert (tmp_path / 'ready').exists()
+        parent.kill()
+        parent.wait()
+        execution(tmp_path).wait_for_active()
+        assert (tmp_path / 'finished').exists(), 'Resume overlapped a surviving training process'
+        record = json.loads(next((tmp_path / 'seeded-executions').glob('*/record.json')).read_text())
+        assert record['state'] == 'interrupted' and record['exit_code'] is None
+    finally:
+        if parent.poll() is None:
+            parent.kill()
+            parent.wait()
+        if (tmp_path / 'ready').exists():
+            try:
+                os.killpg(int((tmp_path / 'ready').read_text()), signal.SIGKILL)
+            except ProcessLookupError:
+                pass

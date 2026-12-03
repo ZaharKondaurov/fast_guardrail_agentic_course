@@ -1,5 +1,6 @@
 """Controller-owned execution tool: fixed task seed, interpreter, environment and audit trail."""
 
+import fcntl
 import hashlib
 import json
 import os
@@ -7,13 +8,28 @@ import signal
 import subprocess
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
+from case.agents.checkpoint_io import save
 from case.agents.reproducibility import campaign_seed, process_environment
 
 TIMEOUT = 604800
 OUTPUT_LIMIT = 40000
 FILE_TOOLS = {'read_file', 'write_file', 'patch', 'search_files'}
+
+
+def read_execution_result(run: Path) -> dict:
+    record = json.loads((run / 'record.json').read_text())
+    result = {key: record[key] for key in ('state', 'seed', 'exit_code')}
+    if 'error' in record:
+        result['error'] = record['error']
+    result['receipt'] = str(run / 'record.json')
+    for name in ('stdout', 'stderr'):
+        with (run / f'{name}.txt').open(errors='replace') as stream:
+            result[name] = stream.read(OUTPUT_LIMIT)
+            result[f'{name}_truncated'] = bool(stream.read(1))
+    return result
 
 
 class SeededExecution:
@@ -26,6 +42,31 @@ class SeededExecution:
         identity = json.dumps([str(self.directory), seed])
         self.name = 'seeded_python_' + hashlib.sha256(identity.encode()).hexdigest()[:16]
         self.lock = threading.Lock()
+
+    @contextmanager
+    def _lease(self):
+        runs = self.directory / 'seeded-executions'
+        if runs.is_symlink():
+            raise ValueError('Execution records must stay inside the task')
+        runs.mkdir(exist_ok=True)
+        path = runs / 'execution.lock'
+        if path.is_symlink():
+            raise ValueError('Execution lease must stay inside the task')
+        with path.open('a+b') as lease:
+            fcntl.flock(lease, fcntl.LOCK_EX)
+            for record_path in runs.glob('*/record.json'):
+                record = json.loads(record_path.read_text())
+                if record.get('state') == 'running':
+                    record.update(state='interrupted', exit_code=None,
+                                  error='Controller interrupted before saving the completion receipt')
+                    save(record_path, record)
+            yield lease
+
+    def wait_for_active(self):
+        """A local training child may survive its controller; wait before another agent edits its files."""
+        if (self.directory / 'seeded-executions').exists():
+            with self._lease():
+                pass
 
     def register(self, registry) -> str:
         """Use a separate toolset per task; no ambient global seed is changed by a worker."""
@@ -70,7 +111,7 @@ class SeededExecution:
         # Include the framework explicitly even if the parent's PYTHONPATH is relative to another cwd.
         root = Path(__file__).resolve().parents[2]
         env['PYTHONPATH'] = str(root)
-        with self.lock:
+        with self.lock, self._lease() as lease:
             runs = self.directory / 'seeded-executions'
             if runs.is_symlink():
                 raise ValueError('Execution records must stay inside the task')
@@ -85,7 +126,7 @@ class SeededExecution:
             try:
                 with (run / 'stdout.txt').open('w') as stdout, (run / 'stderr.txt').open('w') as stderr:
                     process = subprocess.Popen(command, cwd=cwd, env=env, stdout=stdout, stderr=stderr,
-                                               start_new_session=True)
+                                               start_new_session=True, pass_fds=(lease.fileno(),))
                     try:
                         process.wait(timeout=timeout)
                         record.update(state='complete', exit_code=process.returncode)
@@ -103,22 +144,11 @@ class SeededExecution:
             finally:
                 record['seconds'] = time.monotonic() - started
                 self._save(run / 'record.json', record)
-            result = {key: record[key] for key in ('state', 'seed', 'exit_code')}
-            if 'error' in record:
-                result['error'] = record['error']
-            result['receipt'] = str(run / 'record.json')
-            for name in ('stdout', 'stderr'):
-                path = run / f'{name}.txt'
-                with path.open(errors='replace') as stream:
-                    result[name] = stream.read(OUTPUT_LIMIT)
-                    result[f'{name}_truncated'] = bool(stream.read(1))
-            return json.dumps(result, ensure_ascii=False)
+            return json.dumps(read_execution_result(run), ensure_ascii=False)
 
     @staticmethod
     def _save(path: Path, value: dict) -> None:
-        temporary = path.with_suffix('.tmp')
-        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
-        temporary.replace(path)
+        save(path, value)
 
 
 def restrict_execution(agent, tool: str) -> None:

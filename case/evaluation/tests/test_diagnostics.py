@@ -17,6 +17,7 @@ from evaluator.tracking import sanitize_record
 from fastapi.testclient import TestClient
 
 from case.deploy.export_campaign import evaluation_records
+from case.deploy.upload_limits import MAX_BODY_BYTES
 from case.evaluation import service, train
 from case.evaluation.metrics import aggregate_report
 
@@ -59,6 +60,33 @@ def solve(*_):
 
 def candidate():
     return {'id': 'candidate', 'files': {'solve.py': base64.b64encode(b'print(1)').decode()}}
+
+
+@pytest.mark.parametrize('split', ['train', 'public', 'private'])
+def test_project_transport_limit_accepts_a_content_length_above_upstream_default(settings, split):
+    configured = replace(settings, split='private' if split == 'train' else split)
+    app = (train.create_app(train.TrainSettings(configured, campaign_id='test', case_id='ar12',
+                dataset_id='train', conditions_id='fixed', tracking=False), solve=solve)
+           if split == 'train' else service.create_app(configured, solve=solve))
+    payload = {'candidate': candidate()} if split == 'train' else {'candidates': [candidate()]}
+    # Exercise the Content-Length admission check without allocating a giant model.
+    with TestClient(app, headers={'Authorization': 'Bearer test-token'}) as client:
+        result = client.post('/v1/evaluations', json=payload,
+                             headers={'Content-Length': str(70 * 1024 * 1024 + 1)})
+        assert result.status_code == 202, result.text
+    assert configured.max_body_bytes is None
+    assert MAX_BODY_BYTES == 128 * 1024 * 1024
+
+
+@pytest.mark.parametrize('split', ['train', 'public', 'private'])
+def test_explicit_lower_transport_limit_is_preserved(settings, split):
+    configured = replace(settings, split='private' if split == 'train' else split, max_body_bytes=64)
+    app = (train.create_app(train.TrainSettings(configured, campaign_id='test', case_id='ar12',
+                dataset_id='train', conditions_id='fixed', tracking=False), solve=solve)
+           if split == 'train' else service.create_app(configured, solve=solve))
+    payload = {'candidate': candidate()} if split == 'train' else {'candidates': [candidate()]}
+    with TestClient(app, headers={'Authorization': 'Bearer test-token'}) as client:
+        assert client.post('/v1/evaluations', json=payload).status_code == 413
 
 
 @contextmanager

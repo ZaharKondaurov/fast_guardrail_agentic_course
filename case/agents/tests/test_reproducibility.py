@@ -55,5 +55,6 @@ def test_environment_is_explicit_and_does_not_mutate_parent():
     before = dict(os.environ)
     env = process_environment(17)
     assert env['PYTHONHASHSEED'] == env['AR12_SEED'] == '17'
+    assert env['PYTHONDONTWRITEBYTECODE'] == '1'
     assert env['OMP_NUM_THREADS'] == env['OPENBLAS_NUM_THREADS'] == '1'
     assert dict(os.environ) == before

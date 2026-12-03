@@ -109,6 +109,32 @@ def test_public_outage_blocks_planning_and_resume_does_not_repeat_finished_work(
     assert journal.status()['remaining_proposals'] == 0
 
 
+def test_registration_is_recovered_after_commit_before_round_receipt(tmp_path, monkeypatch):
+    class Crash(BaseException):
+        pass
+
+    create, journal, events = setup_search(tmp_path, limit=2)
+    propose = journal.propose
+    crashed = False
+
+    def interrupted(*args, **kwargs):
+        nonlocal crashed
+        result = propose(*args, **kwargs)
+        if not crashed:
+            crashed = True
+            raise Crash()
+        return result
+
+    monkeypatch.setattr(journal, 'propose', interrupted)
+    with pytest.raises(Crash):
+        create().run()
+    assert journal.status()['proposed'] == 1
+    assert len(create().run()) == 2
+    assert journal.status()['proposed'] == 2
+    assert sum(event[0] == 'plan' for event in events) == 1
+    assert sum(event[0] == 'researched' for event in events) == 2
+
+
 def test_unscored_candidate_cannot_open_the_next_round(tmp_path):
     create, _, events = setup_search(
         tmp_path, evaluate=lambda *args: {'review': 'approve', 'public': {'status': 'running'}},

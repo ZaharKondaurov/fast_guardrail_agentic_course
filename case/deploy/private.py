@@ -20,6 +20,20 @@ from case.evaluation.service import create_app
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def isolated_command(args):
+    """Pass canonical paths matching the launcher's individual namespace mounts."""
+    command = [sys.executable, '-m', 'case.deploy.private', 'serve']
+    for name in ('split', 'dataset', 'state', 'metric', 'journal', 'runner_image', 'runner_timeout',
+                 'release_id', 'max_solutions', 'finalists', 'winners', 'stop_evidence', 'port', 'host',
+                 'performance_state'):
+        value = getattr(args, name)
+        if value is not None:
+            if isinstance(value, Path):
+                value = value.resolve()
+            command.extend(['--' + name.replace('_', '-'), str(value)])
+    return command
+
+
 def freeze_finalists(journal, candidate_ids, expected_count, output):
     """Восстанавливает снимки ровно K кандидатов, фиксирует серию и сохраняет пакет отправки."""
     if expected_count < 1 or len(set(candidate_ids)) != len(candidate_ids):
@@ -116,6 +130,7 @@ def main():
     serve.add_argument("--max-solutions", type=int, required=True)
     serve.add_argument("--winners", type=int, required=True, metavar="N")
     serve.add_argument("--stop-evidence", type=Path)
+    serve.add_argument('--performance-state', type=Path)
     serve.add_argument("--port", type=int, default=8766)
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--split", choices=("public", "private"), default="private")
@@ -138,7 +153,8 @@ def main():
                     split=args.split, dataset=args.dataset, state=args.state, metric=args.metric,
                     image=args.runner_image, host=args.host, port=args.port, journal=args.journal,
                     stop_evidence=args.stop_evidence, timeout=args.runner_timeout,
-                    command=[sys.executable, '-m', 'case.deploy.private', *sys.argv[1:]],
+                    command=isolated_command(args),
+                    performance_state=args.performance_state,
                 ))
     except (OSError, ValueError, ClientError, sqlite3.Error) as error:
         parser.exit(1, f"{error}\n")

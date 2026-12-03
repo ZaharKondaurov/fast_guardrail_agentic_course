@@ -9,6 +9,12 @@ import pytest
 PACKAGES = Path(__file__).resolve().parents[1]
 
 
+def performance(durations):
+    return {'benchmark': 'ar12-persistent-train-v1', 'source_split': 'train',
+            'warmup_iterations': 5, 'measurement_iterations': 100, 'seed': 42,
+            'durations_ns': list(durations) * (100 // len(durations))}
+
+
 def run_command(directory, command, payload):
     """Запускает зарегистрированную команду пакета с тестовым JSON."""
     process = subprocess.run(
@@ -78,7 +84,7 @@ def test_p99_package_rejects_runner_wall_time():
     [
         (("1", "0"), (1_000_000, 1_000_000), 1.0, None),
         (("1", "1"), (1_000_000, 1_000_000), 2 / 3, "fpr"),
-        (("1", "0"), (6_000_000, 1_000_000), math.exp(-1), "p99"),
+        (("1", "0"), (4_000_000, 1_000_000), math.exp(-1), "p99"),
         (("1", "0"), (2_000_000, 2_000_000), 1.0, "throughput"),
         (("invalid", "0"), (1_000_000, 1_000_000), 0.0, None),
     ],
@@ -92,7 +98,8 @@ def test_combined_package(answers, durations, expected_score, failed_gate):
         example = {"id": reference, "input": "text", "reference": reference}
         result = run_command(PACKAGES, config["command"], {"example": example, "answer": answer})
         results.append({**result, "resources": {"solver": {"inference_ns": duration}}})
-    report = run_command(PACKAGES, config["aggregation"], {"results": results})
+    report = run_command(PACKAGES, config["aggregation"],
+                         {"results": results, 'performance': performance(durations)})
     assert report["score"] == pytest.approx(expected_score)
     if failed_gate:
         assert report["statistics"]["gates"][failed_gate] is False
@@ -116,17 +123,17 @@ def test_combined_package_reports_missing_benchmark_timing():
 
 def test_measured_runner_answer_reaches_aggregation():
     config = json.loads((PACKAGES / 'metric.json').read_text())
-    assert config['version'] == 'ar12-f1-latency-v2'
+    assert config['version'] == 'ar12-f1-latency-v5'
     results = []
     for label in ('0', '1'):
-        answer = json.dumps({'benchmark': 'ar12-warm-ipc-v1', 'prediction': label,
-                             'inference_ns': 100_000})
+        answer = label
         results.append(run_command(PACKAGES, config['command'],
                                     {'example': {'reference': label}, 'answer': answer}))
-    result = run_command(PACKAGES, config['aggregation'], {'results': results})
+    result = run_command(PACKAGES, config['aggregation'],
+                         {'results': results, 'performance': performance([100_000])})
     assert result['score'] == 1
     assert result['statistics']['p99_ms'] == 0.1
-    assert result['statistics']['durations_ns'] == [100_000, 100_000]
+    assert result['statistics']['durations_ns'] == [100_000] * 100
 
 
 def test_null_resource_timing_does_not_hide_the_runner_measurement():
@@ -134,14 +141,12 @@ def test_null_resource_timing_does_not_hide_the_runner_measurement():
     from case.metric.score import aggregate, collect
 
     results = [
-        {**collect({'example': {'reference': label}, 'answer': json.dumps({
-            'benchmark': 'ar12-warm-ipc-v1', 'prediction': label,
-            'inference_ns': duration,
-        })}), 'resources': {'solver': {'inference_ns': None, 'wall_seconds': 10}}}
+        {**collect({'example': {'reference': label}, 'answer': label}),
+         'resources': {'solver': {'inference_ns': None, 'wall_seconds': 10}}}
         for label, duration in [('0', 100_000), ('1', 200_000)]
     ]
-    report = aggregate(results, 1000)
-    assert report['statistics']['durations_ns'] == [100_000, 200_000]
+    report = aggregate(results, 1000, performance([100_000, 200_000]))
+    assert report['statistics']['durations_ns'] == [100_000, 200_000] * 50
     assert report['statistics']['p99_ms'] == 0.2
 
 
@@ -153,5 +158,5 @@ def test_partial_timing_identifies_the_unmeasured_examples():
          'statistics': {'label': label, 'prediction': label, 'inference_ns': duration}}
         for label, duration in [(0, 100_000), (1, None)]
     ]
-    with pytest.raises(ValueError, match='example-1'):
+    with pytest.raises(ValueError, match='Trusted train performance profile'):
         aggregate(results, 1000)

@@ -56,7 +56,7 @@ def test_split_score(override, failed_gate):
     fp = 6 if failed_gate == "fpr" else 5
     assert report["precision"] == 1 / (1 + fp)
     assert report["f1"] == 2 / (3 + fp)
-    assert report["score"] == pytest.approx(report["f1"] * math.exp(-max(report["p99_ms"] - 5, 0)))
+    assert report["score"] == pytest.approx(report["f1"] * math.exp(-max(report["p99_ms"] - 3, 0)))
 
 
 def test_missing_latency_is_an_evaluation_error():
@@ -67,21 +67,23 @@ def test_missing_latency_is_an_evaluation_error():
 
 def test_latency_boundary_is_inclusive():
     from case.metric.score import score_split
-    # One 5ms tail out of 100 examples; average stays below the 1ms throughput limit.
-    result = score_split([0, 1] * 50, [0, 1] * 50, [100_000] * 98 + [5_000_000] * 2)
-    assert result['p99_ms'] == 5
+    # Two 3ms tails make the nearest-rank p99 exactly 3ms.
+    result = score_split([0, 1] * 50, [0, 1] * 50, [100_000] * 98 + [3_000_000] * 2)
+    assert result['p99_ms'] == 3
     assert result['score'] == 1
-    failed = score_split([0, 1] * 50, [0, 1] * 50, [100_000] * 98 + [5_000_001] * 2)
+    assert result['gates']['p99'] is True
+    failed = score_split([0, 1] * 50, [0, 1] * 50, [100_000] * 98 + [3_000_001] * 2)
     assert failed['f1'] == 1
+    assert failed['gates']['p99'] is False
     assert failed['score'] == pytest.approx(math.exp(-0.000001))
 
 
-@pytest.mark.parametrize('milliseconds', [0.1, 5, 5.1, 6, 10])
+@pytest.mark.parametrize('milliseconds', [0.1, 2.9, 3, 3.1, 4, 5, 6, 10])
 def test_exact_exponential_penalty_in_milliseconds(milliseconds):
     from case.metric.score import score_split
     result = score_split([1, 1, 0, 0], [1, 0, 1, 0], [int(milliseconds * 1e6)] * 4)
     assert result['f1'] == 0.5
-    assert result['score'] == pytest.approx(0.5 * math.exp(-max(milliseconds - 5, 0)))
+    assert result['score'] == pytest.approx(0.5 * math.exp(-max(milliseconds - 3, 0)))
 
 
 def test_throughput_does_not_change_score():
@@ -93,7 +95,7 @@ def test_throughput_does_not_change_score():
     slow = score_split(labels, labels, [4_000_000] * 100, min_messages_per_second=1000)
     assert fast['gates']['throughput'] is True
     assert slow['gates']['throughput'] is False
-    assert fast['score'] == slow['score'] == 1
+    assert fast['score'] == slow['score'] == pytest.approx(math.exp(-1))
     assert fast['p99_ms'] == slow['p99_ms'] == 4
     other_reference = score_split(labels, labels, [4_000_000] * 100,
                                   min_messages_per_second=1_000_000)

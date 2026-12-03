@@ -34,6 +34,7 @@ def process_environment(seed: int, *, base=None) -> dict[str, str]:
     campaign_seed({'seed': seed})
     return {**(os.environ if base is None else base), **dict.fromkeys(THREAD_ENV, '1'),
             'AR12_SEED': str(seed), 'PYTHONHASHSEED': str(seed),
+            'PYTHONDONTWRITEBYTECODE': '1',
             'CUBLAS_WORKSPACE_CONFIG': ':4096:8', 'TOKENIZERS_PARALLELISM': 'false'}
 
 

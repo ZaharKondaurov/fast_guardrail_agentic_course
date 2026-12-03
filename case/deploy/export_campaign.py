@@ -9,13 +9,14 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from evaluator.candidates import materialize_candidate
-from evaluator.client import MAX_BUNDLE_BYTES, pack_candidate
+from evaluator.client import pack_candidate
 from evaluator.contracts import Submission
 from evaluator.search import Journal
 from pydantic import ValidationError
 
 from case.deploy.lineage import write_lineage
 from case.deploy.score_curves import write_score_curves
+from case.deploy.upload_limits import MAX_BODY_BYTES as MAX_BUNDLE_BYTES
 
 # Round implementations are already preserved in the immutable journal snapshots.
 SKIP = {'arena', '.venv', '.git', '__pycache__', 'controller.lock'}
@@ -177,8 +178,11 @@ def export_campaign(campaign: Path, output: Path, *, workspace: Path | None = No
     output = output.absolute()
     if output.resolve() != output:
         raise ValueError('Output must not follow symlinks')
+    if output.is_relative_to(campaign / '.run'):
+        raise ValueError('Archive must be outside the campaign .run directory; use campaign/exports')
     mounted_journal = campaign / '.run/agent-journal'
-    if output.is_relative_to(workspace) or output.is_relative_to(mounted_journal):
+    if (output.is_relative_to(workspace) or output.is_relative_to(mounted_journal)
+            or output.is_relative_to(campaign / '.run/model-traces')):
         raise ValueError('Archive must be outside the agent workspace and mounted journal directory')
     runtime = json.loads((campaign / 'runtime.json').read_text())
     metric = json.loads((campaign / 'metric/metric.json').read_text())
@@ -213,7 +217,7 @@ def export_campaign(campaign: Path, output: Path, *, workspace: Path | None = No
         private = records[0]
     if operator and runtime.get('private_required', True) and private is None:
         raise ValueError('Private evaluation state is required before exporting completion')
-    output.parent.mkdir(parents=True, exist_ok=True)
+    output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temporary:
         scratch = Path(temporary)
         staged = scratch / 'artifacts'
@@ -237,6 +241,10 @@ def export_campaign(campaign: Path, output: Path, *, workspace: Path | None = No
         preparation = campaign / '.run/preparation.json'
         if preparation.is_file():
             copy_artifact(preparation, staged / 'preparation.json')
+        if operator and (campaign / '.run/performance').is_dir():
+            copy_directory(campaign / '.run/performance', staged / 'operator/performance')
+        if operator and (campaign / '.run/model-traces').is_dir():
+            copy_directory(campaign / '.run/model-traces', staged / 'operator/model-traces')
         write_json(staged / 'results/journal-export.json', exported)
         write_json(staged / 'finalists.json', bundle.model_dump(mode='json'))
         for candidate in bundle.candidates:
@@ -291,7 +299,8 @@ def export_campaign(campaign: Path, output: Path, *, workspace: Path | None = No
             '- `results/journal-export.json`: история предложений и измерений train/public.\n'
             '- `lineage.svg`, `results/score-curves.json`: родословная и динамика score.\n'
             + ('- `final-evaluation.json`, `operator/public/`: полные сохранённые агрегатные '
-               'метрики для оператора.\n' if operator else '')
+               'метрики для оператора; `operator/model-traces/`: исходные модельные запросы и ответы, '
+               'если сохранены.\n' if operator else '')
             + '\nРабочие копии снимков заменены архивом оригиналов. Сырые закрытые примеры, '
             'токены и несохранённые ответы моделей не входят в архив.\n'
         )
@@ -322,13 +331,14 @@ def main() -> None:
     journal_path = args.journal or campaign / '.run/search.sqlite3'
     if args.output:
         output = args.output.absolute()
-    elif args.operator:
+    else:
         finalization = Journal(journal_path).status()['finalization']
         if not finalization:
             parser.error('Campaign is not finalized')
-        output = campaign / '.run/exports' / finalization['batch_digest']
-    else:
-        output = campaign / 'artifacts'
+        output = campaign / 'exports'
+        if not args.operator:
+            output /= 'shareable'
+        output /= finalization['batch_digest']
     try:
         print(export_campaign(campaign, output, workspace=args.workspace, journal_path=journal_path,
                               private_state=args.private_state, public_state=args.public_state,

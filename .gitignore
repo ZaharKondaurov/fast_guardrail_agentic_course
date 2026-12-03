@@ -9,7 +9,14 @@ arena/
 .uvcache/
 finalists-unpacked/
 .run/
+case/campaign/*/exports/**/*.json
+case/campaign/*/exports/**/*.jsonl
+**/agent_runs/
+**/agent_states/
+**/exports/**/operator/
+**/exports/**/rounds/
 .ruff_cache/
+**/exports/**/*.zip
 .venv/
 case/ways/baseline/boosting/model.joblib
 case/ways/baseline/boosting/catboost.joblib

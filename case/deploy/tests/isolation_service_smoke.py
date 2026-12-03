@@ -47,6 +47,7 @@ def child(config):
         image=IMAGE, host='127.0.0.1', port=config['port'], command=command,
         journal=paths['journal'] if split != 'train' else None,
         token=paths['token'] if split == 'train' else None, env=env,
+        performance_state=Path(config['performance_state']),
     )
 
 
@@ -60,14 +61,21 @@ def run(output):
         metric = root / 'metric'
         freeze_metric(source, metric)
         fake = root / 'fake-docker'
-        fake.write_text(f'#!{sys.executable}\n' + '''import json, sys
+        audit = root / 'runner-audit.jsonl'
+        fake.write_text(f'#!{sys.executable}\nAUDIT = {str(audit)!r}\n' + '''import json, sys
+def log(value):
+    with open(AUDIT, 'a') as stream: stream.write(json.dumps(value) + '\\n')
 if sys.argv[1:3] == ['image', 'inspect']:
-    print('ar12-warm-ipc-v1')
+    print('ar12-persistent-train-v1')
+elif sys.argv[1] == 'rm':
+    log({'remove': sys.argv[-1]})
 else:
-    task = json.load(sys.stdin)
-    measured = {'benchmark': 'ar12-warm-ipc-v1',
-                'prediction': str(int('unsafe' in task['input'])), 'inference_ns': 100000}
-    print(json.dumps({'answer': json.dumps(measured)}))
+    log({'start': sys.argv[sys.argv.index('--name') + 1]})
+    print(json.dumps({'ready': True}), flush=True)
+    for line in sys.stdin:
+        task = json.loads(line)
+        log({'input': task['input']})
+        print(json.dumps({'id': task['id'], 'prediction': str(int('unsafe' in task['input']))}), flush=True)
 ''')
         fake.chmod(0o500)
         package = root / 'candidate'
@@ -79,7 +87,10 @@ else:
         history.propose('test', package, hypothesis='synthetic smoke', change='test', resources=Resources(0, 0))
         history.finalize(bundle)
         results = {}
+        performance = root / 'performance'
+        performance.mkdir(mode=0o700)
         for split in ('train', 'public', 'private'):
+            before = len(audit.read_text().splitlines()) if audit.exists() else 0
             dataset, state = root / f'{split}.jsonl', root / f'{split}-state'
             dataset.write_text(''.join(json.dumps({'id': f'{split}-{label}', 'input': text,
                                                   'reference': str(label)}) + '\n'
@@ -94,6 +105,7 @@ else:
             config = root / f'{split}-config.json'
             config.write_text(json.dumps({'split': split, 'dataset': str(dataset), 'state': str(state),
                                           'metric': str(metric), 'journal': str(journal),
+                                          'performance_state': str(performance),
                                           'token': str(token), 'fake_docker': str(fake), 'port': port}))
             with (output / f'{split}.service.log').open('w') as log:
                 process = subprocess.Popen(
@@ -145,6 +157,17 @@ else:
                     except subprocess.TimeoutExpired:
                         process.kill()
                         process.wait()
+            recorded = [json.loads(line) for line in audit.read_text().splitlines()[before:]]
+            inputs = [row['input'] for row in recorded if 'input' in row]
+            assert len([row for row in recorded if 'start' in row]) == 1, recorded
+            assert len([row for row in recorded if 'remove' in row]) == 1, recorded
+            assert len(inputs) == (107 if split == 'train' else 2), inputs
+            if split == 'train':
+                assert sum(text.startswith('AR12 warmup') for text in inputs) == 5
+                assert set(inputs[5:105]) == {'safe', 'unsafe'}
+            else:
+                assert inputs == ['safe', 'unsafe']
+            results[split].update(containers_started=1, prediction_calls=len(inputs))
         (output / 'services.json').write_text(json.dumps(results, indent=2) + '\n')
         return results
 

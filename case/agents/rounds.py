@@ -10,6 +10,8 @@ from pathlib import Path
 from evaluator.client import ClientError, pack_candidate
 from evaluator.search import Resources
 
+from case.agents.checkpoint_io import save
+
 
 @contextmanager
 def search_lock(directory):
@@ -23,12 +25,6 @@ def search_lock(directory):
             yield
         finally:
             fcntl.flock(stream, fcntl.LOCK_UN)
-
-
-def save(path, value):
-    temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
-    temporary.replace(path)
 
 
 def public_feedback(task):
@@ -58,6 +54,19 @@ def validate_evaluation(result):
     raise ValueError('Every approved candidate needs a terminal public score or evaluation failure')
 
 
+def validate_hypotheses(hypotheses, count, existing):
+    if not isinstance(hypotheses, list) or len(hypotheses) != count:
+        raise ValueError('Planner must return exactly the requested number of hypotheses')
+    for hypothesis in hypotheses:
+        if (not isinstance(hypothesis, dict) or set(hypothesis) != {'hypothesis', 'parents', 'change'}
+                or any(not isinstance(hypothesis[key], str) or not hypothesis[key].strip()
+                       for key in ('hypothesis', 'change'))
+                or not isinstance(hypothesis['parents'], list)
+                or any(not isinstance(parent, str) or parent not in existing for parent in hypothesis['parents'])
+                or len(set(hypothesis['parents'])) != len(hypothesis['parents'])):
+            raise ValueError('Invalid hypothesis or parent IDs')
+
+
 class RoundSearch:
     def __init__(self, journal, directory, plan, research, evaluate, *, round_size=3,
                  conditions=None, initial_tasks=()):
@@ -79,19 +88,10 @@ class RoundSearch:
         else:
             count = min(self.round_size, self.journal.status()['remaining_proposals'])
             hypotheses = self.plan(feedback, count, number)
-            if not isinstance(hypotheses, list) or len(hypotheses) != count:
-                raise ValueError('Planner must return exactly the requested number of hypotheses')
             existing = {item['candidate_id'] for item in self.journal.export()['candidates']}
+            validate_hypotheses(hypotheses, count, existing)
             tasks = []
             for index, hypothesis in enumerate(hypotheses, 1):
-                if (set(hypothesis) != {'hypothesis', 'parents', 'change'}
-                        or any(not isinstance(hypothesis[key], str) or not hypothesis[key].strip()
-                               for key in ('hypothesis', 'change'))
-                        or not isinstance(hypothesis['parents'], list)
-                        or any(not isinstance(parent, str) or parent not in existing
-                               for parent in hypothesis['parents'])
-                        or len(set(hypothesis['parents'])) != len(hypothesis['parents'])):
-                    raise ValueError('Invalid hypothesis or parent IDs')
                 tasks.append({**hypothesis, 'candidate_id': f'variant-r{number:04d}-{index:02d}'})
         return {'number': number, 'conditions': self.conditions, 'phase': 'research', 'tasks': tasks}
 

@@ -16,7 +16,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import cast
 
-MAX_BODY = 128 * 1024 * 1024
+if __package__:
+    from .model_traces import TraceStore
+    from .upload_limits import MAX_BODY_BYTES
+else:
+    from model_traces import TraceStore
+    from upload_limits import MAX_BODY_BYTES
+
+MAX_BODY = MAX_BODY_BYTES
 PORTS = {'model': 18760, 'train': 18765, 'public': 18767, 'private': 18766}
 READINESS = {'mode', 'gate_enabled', 'journal_ready', 'max_solutions', 'finalists',
              'output_count', 'evaluation_enabled', 'release_id'}
@@ -66,6 +73,7 @@ class Route:
     credential: str
     config: dict
     timeout: float = 3600
+    traces: TraceStore | None = None
 
     def __post_init__(self):
         url = urllib.parse.urlsplit(self.upstream)
@@ -73,7 +81,7 @@ class Route:
                 or url.query or url.fragment):
             raise ValueError('An API route must have one fixed HTTP(S) upstream')
 
-    def forward(self, method, path, body, transport=fetch):
+    def forward(self, method, path, body, transport=fetch, *, trace_context=None):
         if self.kind == 'model':
             if method == 'GET' and path == '/v1/models':
                 return 200, {'object': 'list', 'data': [{'id': self.config['research_model'],
@@ -114,9 +122,17 @@ class Route:
             if not valid:
                 raise ValueError('No arbitrary URLs, files, other campaigns or API endpoints')
             suffix = path
-        status, raw = transport(method, self.upstream.rstrip('/') + suffix,
-            {'Authorization': 'Bearer ' + self.credential, 'Content-Type': 'application/json'},
-            body, self.timeout)
+        trace = self.traces.start(body, trace_context) if self.kind == 'model' and self.traces is not None else None
+        try:
+            status, raw = transport(method, self.upstream.rstrip('/') + suffix,
+                {'Authorization': 'Bearer ' + self.credential, 'Content-Type': 'application/json'},
+                body, self.timeout)
+        except BaseException as error:
+            if trace is not None:
+                trace.failed(error)
+            raise
+        if trace is not None:
+            trace.finish(status, raw)
         if not 200 <= status < 300:
             try:
                 missing = json.loads(raw) == {'detail': {'code': 'no_evaluation'}}
@@ -176,9 +192,15 @@ class GatewayRequest(BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get('Content-Length', '0'))
             if size < 0 or size > MAX_BODY or self.headers.get('Transfer-Encoding'):
+                if size > MAX_BODY:
+                    self.send_error(413, 'Request body too large')
+                    return
                 raise ValueError('Invalid request size')
             body = self.rfile.read(size)
-            status, payload = cast(Gateway, self.server).route.forward(self.command, self.path, body)
+            status, payload = cast(Gateway, self.server).route.forward(self.command, self.path, body,
+                trace_context={key: self.headers.get(header) for key, header in (
+                    ('role', 'X-AR12-Agent-Role'), ('task', 'X-AR12-Agent-Task'), ('run_id', 'X-AR12-Agent-Run'),
+                )})
         except Exception:  # noqa: BLE001 -- never return operator secrets or upstream errors.
             status, payload = 502, {'detail': 'request_outside_campaign_scope_or_unavailable'}
         data = json.dumps(payload).encode()
@@ -207,8 +229,17 @@ class OperatorAccess:
             access = json.loads(args.credentials.read_text())
             if access['model'] != config['research_model']:
                 raise ValueError('Model access differs from the staged campaign')
+            self.traces = None
+            if self.start:
+                origin = json.loads((args.workspace / '.agent-origin.json').read_text())
+                campaign = Path(origin['campaign']).resolve(strict=True)
+                traces = campaign / '.run/model-traces'
+                if traces.is_relative_to(args.workspace.resolve()) or origin['runtime'] != config:
+                    raise ValueError('Model traces must stay outside the matching agent workspace')
+                self.traces = TraceStore(traces, {'campaign': str(campaign), **{key: config.get(key) for key in
+                    ('release_id', 'conditions_id', 'dataset_id')}})
             routes = {'model': Route('model', access['model_base_url'], access.get('api_key', 'arena'),
-                                     config, float(access.get('model_request_timeout', 131460)))}
+                                     config, float(access.get('model_request_timeout', 131460)), self.traces)}
             for name in ('train', 'public'):
                 url = getattr(args, f'{name}_url')
                 token = getattr(args, f'{name}_token')

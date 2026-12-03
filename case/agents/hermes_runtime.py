@@ -2,17 +2,44 @@
 
 import json
 import os
+import re
+import sys
 import threading
 from functools import wraps
 from pathlib import Path
 from time import monotonic
 from typing import Any
 
+from case.agents.reasoning_recovery import ReasoningRecovery, active_recovery
 from case.agents.usage import ROLE_HEADER, agent_label
 
 CONFIG_BASE_URL = "http://arena-gateway.invalid/v1"
 REQUEST_TIMEOUT = 131460
 RUNNER_TIMEOUT = 604800
+PRIMARY_REQUEST_FLAG = '_ar12_primary_request'
+
+
+def primary_recovery(request):
+    """Consume local provenance; compression/other auxiliary requests have no primary marker."""
+    return active_recovery.get() if request.pop(PRIMARY_REQUEST_FLAG, False) else None
+
+
+def install_continuation_policy(module):
+    """Align Hermes' text ceiling with the durable consecutive-request allowance."""
+    original = getattr(module, '_continue_text', None)
+    if not callable(original):
+        raise TypeError('Unsupported Hermes text continuation runtime')
+
+    @wraps(original)
+    def continue_text(state, *args, **kwargs):
+        recovery = active_recovery.get()
+        if recovery is not None and any(recovery.state.values()):
+            # Hermes keeps this counter after successful tool calls. The SDK
+            # policy resets then, so the two ceilings must use the same chain.
+            state.length_continue_retries = max(0, sum(recovery.state.values()) - 1)
+        return original(state, *args, **kwargs)
+
+    module._continue_text = continue_text
 
 
 def gateway_message(message: dict[str, Any]) -> dict[str, Any]:
@@ -46,8 +73,28 @@ def gateway_request(request: dict[str, Any], model: str, seed: int = 42) -> dict
         value = request.get(key)
         if type(value) is int and value > 0:
             result[key] = value
-    result.update(model=model, stream=False, reasoning_effort="max", seed=seed, temperature=0, top_p=1)
+    reasoning = request.get('reasoning')
+    thinking = request.get('thinking')
+    disable_reasoning = (
+        request.get('reasoning_effort') == 'none'
+        or isinstance(reasoning, dict) and (reasoning.get('enabled') is False or reasoning.get('effort') == 'none')
+        or isinstance(thinking, dict) and thinking.get('type') == 'disabled'
+    )
+    # Preserve explicit wire settings here. The conversation-scoped recovery
+    # policy below delays Hermes' early disable until three max requests failed.
+    result.update(model=model, stream=False, reasoning_effort='none' if disable_reasoning else 'max',
+                  seed=seed, temperature=0, top_p=1)
     return result
+
+
+def trace_headers(run_id=None):
+    """Attach attribution to the local operator proxy; it never forwards these headers upstream."""
+    role, task = agent_label.get()
+    headers = {'X-AR12-Agent-Role': role if role in {'orchestrator', 'researcher', 'reviewer'} else 'unattributed'}
+    for name, value in (('X-AR12-Agent-Task', task), ('X-AR12-Agent-Run', run_id)):
+        if isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', value):
+            headers[name] = value
+    return headers
 
 
 class ModelState:
@@ -64,6 +111,8 @@ class ModelState:
 def prepare_home(home: Path, model: str) -> None:
     """Создаёт конфигурацию Hermes для заданной модели и длительных задач."""
     home.mkdir(parents=True, exist_ok=True)
+    # Imports during inspection must not rewrite a frozen candidate's .pyc files.
+    sys.dont_write_bytecode = True
     (home / "config.yaml").write_text(
         Path(__file__).with_name("hermes.yaml").read_text(encoding="utf-8").replace(
             "__CAMPAIGN_MODEL__", json.dumps(model)
@@ -71,6 +120,7 @@ def prepare_home(home: Path, model: str) -> None:
     )
     os.environ.update({
         "HERMES_HOME": str(home),
+        "PYTHONDONTWRITEBYTECODE": "1",
         "HERMES_SINGLE_QUERY_SESSION": "1",
         "OPENAI_BASE_URL": CONFIG_BASE_URL,
         "OPENAI_API_KEY": "arena-runtime-injects-credentials",
@@ -84,7 +134,7 @@ def prepare_home(home: Path, model: str) -> None:
 
 
 def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *, usage_log=None,
-            seed: int = 42) -> ModelState:
+            seed: int = 42, trace_run_id: str | None = None) -> ModelState:
     """Подключает транспорт Hermes к заданному gateway и включает учёт вызовов."""
     import httpx
     import openai  # pyright: ignore[reportMissingImports]  # Provided by the pinned Hermes image.
@@ -114,10 +164,17 @@ def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *
     def create(self, *args, **kwargs):
         """Отправляет синхронный запрос и записывает полученный расход или отсутствие учёта."""
         state.check()
+        recovery = primary_recovery(kwargs)
+        request = gateway_request(kwargs, model, seed)
+        if recovery is not None:
+            request = recovery.prepare(request)
         started = monotonic()
         response = None
         try:
-            response = original_create(self, *args, **gateway_request(kwargs, model, seed))
+            response = original_create(self, *args, **request,
+                                       extra_headers=trace_headers(trace_run_id))
+            if recovery is not None:
+                recovery.observe(response)
             return response
         except Exception:  # noqa: BLE001 -- all transport failures must halt further model calls.
             state.failed.set()
@@ -130,10 +187,17 @@ def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *
     async def create_async(self, *args, **kwargs):
         """Отправляет асинхронный запрос и учитывает его в журнале текущей роли."""
         state.check()
+        recovery = primary_recovery(kwargs)
+        request = gateway_request(kwargs, model, seed)
+        if recovery is not None:
+            request = recovery.prepare(request)
         started = monotonic()
         response = None
         try:
-            response = await original_async_create(self, *args, **gateway_request(kwargs, model, seed))
+            response = await original_async_create(self, *args, **request,
+                                                   extra_headers=trace_headers(trace_run_id))
+            if recovery is not None:
+                recovery.observe(response)
             return response
         except Exception:  # noqa: BLE001 -- same failure boundary for the asynchronous client.
             state.failed.set()
@@ -150,32 +214,47 @@ def install(base_url: str, model: str, timeout: float, api_key: str = "arena", *
 
     import tools.async_delegation as async_delegate  # pyright: ignore[reportMissingImports]
     import tools.delegate_tool as delegate  # pyright: ignore[reportMissingImports]
+    from agent import turn_truncation  # pyright: ignore[reportMissingImports]
     from run_agent import AIAgent  # pyright: ignore[reportMissingImports]
 
-    if usage_log is not None:
-        original_run = AIAgent.run_conversation
+    install_continuation_policy(turn_truncation)
+    original_build = AIAgent._build_api_kwargs
 
-        @wraps(original_run)
-        def track_turn(self, *args, **kwargs):
-            """Устанавливает роль и задачу на время хода для атрибуции вложенных запросов."""
-            prompt = args[0] if args else kwargs.get("user_input", "")
-            label = getattr(self, "_ar12_usage_label", None)
-            if label is None:
-                match = ROLE_HEADER.match(prompt) if isinstance(prompt, str) else None
-                label = (match[1], match[2]) if match else ("unattributed", None)
-                self._ar12_usage_label = label
-            # Метка действует только в контексте текущего хода и сбрасывается при выходе.
-            token = agent_label.set(label)
-            started = monotonic()
+    @wraps(original_build)
+    def build_primary(self, *args, **kwargs):
+        request = original_build(self, *args, **kwargs)
+        # SDK strips this local marker before the gateway. Auxiliary clients
+        # bypass AIAgent's builder and must not consume/reset the retry budget.
+        if self.api_mode == 'chat_completions':
+            request = request | {PRIMARY_REQUEST_FLAG: True}
+        return request
+
+    AIAgent._build_api_kwargs = build_primary
+    original_run = AIAgent.run_conversation
+
+    @wraps(original_run)
+    def track_turn(self, *args, **kwargs):
+        """Scope attribution and retry allowance to this agent, including nested delegates."""
+        prompt = args[0] if args else kwargs.get("user_input", "")
+        label = getattr(self, "_ar12_usage_label", None)
+        if label is None:
+            match = ROLE_HEADER.match(prompt) if isinstance(prompt, str) else None
+            label = (match[1], match[2]) if match else ("unattributed", None)
+            self._ar12_usage_label = label
+        token = agent_label.set(label)
+        recovery_token = active_recovery.set(getattr(self, '_ar12_reasoning_recovery', None) or ReasoningRecovery())
+        started = monotonic()
+        try:
+            return original_run(self, *args, **kwargs)
+        finally:
             try:
-                return original_run(self, *args, **kwargs)
-            finally:
-                try:
+                if usage_log is not None:
                     usage_log.write("turn", started)
-                finally:
-                    agent_label.reset(token)
+            finally:
+                active_recovery.reset(recovery_token)
+                agent_label.reset(token)
 
-        AIAgent.run_conversation = track_turn
+    AIAgent.run_conversation = track_turn
 
     async_delegate._STALE_IDLE_SECONDS = RUNNER_TIMEOUT
     async_delegate._STALE_IN_TOOL_SECONDS = RUNNER_TIMEOUT

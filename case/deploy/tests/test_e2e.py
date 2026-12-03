@@ -67,8 +67,12 @@ def test_closed_evaluators_use_same_campaign_conditions(installation, split, por
         assert args[args.index(option) + 1] == expected
 
 
-def test_agent_launcher_uses_no_network_and_only_the_journal_directory(installation):
+@pytest.mark.parametrize('round_size', [None, 2])
+def test_agent_launcher_uses_no_network_and_only_the_journal_directory(installation, round_size):
     root, env = installation
+    if round_size is not None:
+        path = root / 'case/campaign/ar-12-first/runtime.json'
+        path.write_text(json.dumps({**json.loads(path.read_text()), 'round_size': round_size}))
     run = root / 'case/campaign/ar-12-first/.run'
     (run / 'agent-journal').mkdir()
     (run / 'agent-journal/search.sqlite3').touch()
@@ -90,6 +94,7 @@ def test_agent_launcher_uses_no_network_and_only_the_journal_directory(installat
     assert args[0] == 'run'
     assert args[args.index('--network') + 1] == 'none'
     assert args[args.index('--journal-dir') + 1] == str(run / 'agent-journal')
+    assert args[args.index('--round-size') + 1] == str(round_size or 3)
 
 
 def test_legacy_run_directory_is_rejected_before_model_access(installation):

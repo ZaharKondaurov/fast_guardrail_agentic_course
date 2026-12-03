@@ -10,12 +10,15 @@ from pathlib import Path
 from evaluator.client import pack_candidate, request
 from evaluator.contracts import Submission
 
+from case.agents.materialization import materialize, quarantine
 from case.agents.reproducibility import campaign_seed, derived_seed
-from case.agents.rounds import RoundSearch, public_feedback, save
+from case.agents.rounds import RoundSearch, public_feedback, save, validate_hypotheses
 from case.agents.usage import agent_label, summarize
 
 
 def parse_json(text):
+    if not isinstance(text, str):
+        raise TypeError('Expected an agent JSON string')
     text = text.strip()
     if text.startswith('```json\n') and text.endswith('```'):
         text = text[8:-3]
@@ -23,6 +26,64 @@ def parse_json(text):
     if not isinstance(result, dict):
         raise TypeError('Expected an agent JSON object')
     return result
+
+
+def parse_agent_result(result):
+    """Keep display advisories and unambiguous string-escaping repairs auditable."""
+    text = result.get('final_response', '')
+    try:
+        return parse_agent_json(text)
+    except json.JSONDecodeError:
+        messages = result.get('messages') or []
+        last = messages[-1] if messages else {}
+        content = last.get('content')
+        if (last.get('role') != 'assistant' or last.get('finish_reason') != 'stop'
+                or last.get('tool_calls') or not isinstance(content, str) or not content.strip()
+                or not isinstance(text, str) or not text.strip().startswith(content.strip() + '\n\n')):
+            raise
+        # Parse the ENTIRE model message, never the first object of an ambiguous
+        # response. A footer is accepted only when appended to this exact final row.
+        parsed, notices = parse_agent_json(content)
+        advisory = text.strip()[len(content.strip()):].strip()
+        return parsed, [*notices, advisory]
+
+
+def parse_agent_json(text):
+    try:
+        return parse_json(text), []
+    except json.JSONDecodeError:
+        # Escape only raw LF/CR/TAB inside quoted values. Never strip extra text,
+        # add missing structure, change fields or pick one of multiple objects.
+        quoted = escaped = False
+        corrected = []
+        controls = {'\n': '\\n', '\r': '\\r', '\t': '\\t'}
+        for character in text:
+            if escaped:
+                escaped = False
+            elif quoted and character == '\\':
+                escaped = True
+            elif character == '"':
+                quoted = not quoted
+            elif quoted and character in controls:
+                corrected.append(controls[character])
+                continue
+            corrected.append(character)
+        normalized = ''.join(corrected)
+        if normalized == text:
+            raise
+        parsed = parse_json(normalized)
+        return parsed, ['Controller escaped raw LF/CR/TAB in JSON strings; original model response is preserved.']
+
+
+def validated_agent_result(role, result):
+    if result.get('failed') or not result.get('completed'):
+        raise ValueError('Expected a completed model response')
+    parsed, notices = parse_agent_result(result)
+    key, values = (('status', {'complete', 'failed'}) if role == 'researcher'
+                   else ('verdict', {'approve', 'reject'}))
+    if parsed.get(key) not in values or not isinstance(parsed.get('summary'), str):
+        raise ValueError(f'Invalid {role} response: expected {key} and summary')
+    return parsed, notices
 
 
 def public_result(response, candidate_id, evaluation_id):
@@ -60,11 +121,31 @@ class CampaignRounds:
         self.seed = campaign_seed(config)
         self.case_description = (Path(__file__).resolve().parents[1] / 'README.md').read_text()
 
+    def snapshot(self, identifier, target):
+        row = next(row for row in self.journal.export()['candidates'] if row['candidate_id'] == identifier)
+        return materialize(target, identifier, row['digest'], lambda stage: self.journal.restore(identifier, stage))
+
+    @staticmethod
+    def copy_package(identifier, source, target):
+        return materialize(target, identifier, pack_candidate(identifier, source).digest(),
+                           lambda stage: shutil.copytree(source, stage))
+
     def plan(self, feedback, count, number):
         """A tool-free model call can propose hypotheses only after the controller's barrier."""
         import openai  # pyright: ignore[reportMissingImports]  # Installed in the pinned Hermes image.
 
         self.check()
+        self.directory.mkdir(parents=True, exist_ok=True)
+        path = self.directory / f'plan-{number:04d}.json'
+        inputs = {'model': self.model, 'seed': self.seed, 'count': count,
+                  'number': number, 'feedback': feedback}
+        if path.exists():
+            previous = json.loads(path.read_text())
+            if previous['inputs'] != inputs:
+                raise ValueError('Planner checkpoint belongs to different round inputs')
+            if previous['state'] == 'complete':
+                return previous['hypotheses']
+        save(path, {'state': 'running', 'inputs': inputs})
         label = agent_label.set(('orchestrator', f'round-{number:04d}-plan'))
         try:
             with openai.OpenAI() as client:
@@ -87,6 +168,9 @@ class CampaignRounds:
             result = parse_json(response.choices[0].message.content or '')
             if set(result) != {'hypotheses'}:
                 raise ValueError('Planner must return hypotheses only')
+            validate_hypotheses(result['hypotheses'], count,
+                                {row['candidate_id'] for row in self.journal.export()['candidates']})
+            save(path, {'state': 'complete', 'inputs': inputs, 'hypotheses': result['hypotheses']})
             return result['hypotheses']
         finally:
             agent_label.reset(label)
@@ -94,7 +178,18 @@ class CampaignRounds:
     def _agent(self, role, task, directory, prompt):
         self.check()
         agent = self.factory(role=role, task=task, cwd=directory,
-                             toolsets=['terminal', 'file'])
+                             toolsets=['file'] if role == 'reviewer' else ['terminal', 'file'])
+        if role == 'reviewer':
+            if not getattr(agent, '_ar12_read_only_review', False):
+                agent.close()
+                raise RuntimeError('Reviewers require controller-enforced read-only tools')
+            prompt += (
+                '\nOnly read_file and search_files are available. Review by reading source, metadata, '
+                'saved researcher evidence and official train results. Do not execute or import candidate '
+                'code, run tests, write files or edit reports. The controller saves your JSON response '
+                'and Markdown review. Include evidence paths and any missing evidence in your summary; '
+                'do not claim to have reproduced checks that you have only read.'
+            )
         tool = getattr(agent, '_ar12_seeded_tool', None)
         if role == 'researcher' and not isinstance(tool, str):
             agent.close()
@@ -114,13 +209,40 @@ class CampaignRounds:
                 'Use file tools for editing; Python pathlib/os APIs can inspect local files.'
             )
         try:
+            checkpoint = getattr(agent, '_ar12_checkpoint', None)
+            if checkpoint is not None and callable(getattr(checkpoint, 'revalidate_result', None)):
+                checkpoint.revalidate_result(lambda saved: validated_agent_result(role, saved),
+                                             reason='controller_json_string_escaping')
             result = agent.run_conversation(
                 prompt, system_message='Follow the supplied Arena role and controller assignment.',
             )
+            responses = directory / 'agent-responses' / role
+            responses.mkdir(parents=True, exist_ok=True)
+            sequence = max((int(path.stem) for path in responses.glob('*.json') if path.stem.isdigit()), default=0) + 1
+            receipt = responses / f'{sequence:06d}.json'
+            messages = result.get('messages') or []
+            last = messages[-1] if messages else {}
+            document = {key: result.get(key) for key in ('completed', 'failed', 'final_response')}
+            document['last_message'] = {key: last.get(key) for key in ('role', 'content', 'finish_reason')}
+            save(receipt, document)
             self.check()
             if result.get('failed') or not result.get('completed'):
                 raise RuntimeError(f'{role} turn failed; resume the same round')
-            return parse_json(result.get('final_response', ''))
+            try:
+                parsed, notices = validated_agent_result(role, result)
+                if notices:
+                    parsed['framework_notices'] = notices
+                    parsed['summary'] += '\n\nFramework diagnostics (not model claims):\n' + '\n'.join(notices)
+                document.update(parsed=parsed, framework_notices=notices)
+                save(receipt, document)
+                return parsed
+            except (ValueError, TypeError) as error:
+                document['validation_error'] = str(error)
+                save(receipt, document)
+                checkpoint = getattr(agent, '_ar12_checkpoint', None)
+                if checkpoint is not None:
+                    checkpoint.reject_result(error)
+                raise
         finally:
             agent.close()
 
@@ -130,24 +252,21 @@ class CampaignRounds:
             if task.get('unavailable'):
                 return {'status': 'failed', 'summary': task['unavailable'],
                         'resources': {'total_tokens': 0, 'seconds': 0, 'tokens_complete': True}}
-            if not package.exists():
-                self.journal.restore(task['candidate_id'], package)
+            self.snapshot(task['candidate_id'], package)
             return {'status': 'complete', 'summary': 'Existing frozen candidate',
                     'resources': {'total_tokens': 0, 'seconds': 0, 'tokens_complete': True}}
         if task.get('baseline'):
-            if not package.exists():
-                shutil.copytree(self.baselines / task['candidate_id'], package)
+            self.copy_package(task['candidate_id'], self.baselines / task['candidate_id'], package)
             return {'status': 'complete', 'summary': 'Operator-prepared baseline',
                     'resources': {'total_tokens': 0, 'seconds': 0, 'tokens_complete': True}}
         parents = directory / 'parents'
         parents.mkdir(exist_ok=True)
         for identifier in task['parents']:
             target = parents / identifier
-            if not target.exists():
-                self.journal.restore(identifier, target)
+            self.snapshot(identifier, target)
         if not package.exists():
             if task['parents']:
-                shutil.copytree(parents / task['parents'][0], package)
+                self.copy_package(task['candidate_id'], parents / task['parents'][0], package)
             else:
                 package.mkdir()
         instructions = (self.campaign / 'campaign.md').read_text()
@@ -172,6 +291,10 @@ class CampaignRounds:
             'Inference must be deterministic for the same input and frozen weights. '
             'Record your actual training seed and library versions in the candidate package; '
             'update inherited training metadata when retraining a parent. '
+            f'Save resumable training checkpoints under {directory / "training-state"}: '
+            'weights, optimizer/scheduler state, progress, RNG states and data-order state. '
+            'Write checkpoints and final model files atomically, and load the latest valid checkpoint '
+            'when an interrupted training command is resumed. Never repeat already completed training. '
             'Use only the allowed train data; keep any local validation disjoint from fitting. '
             'Do not read public/private data. The Python controller owns journal registration, '
             'official train/public evaluations and review. Do not call evaluator APIs, register '
@@ -184,7 +307,9 @@ class CampaignRounds:
         result['resources'] = {
             'total_tokens': sum(row['known_tokens'] for row in usage),
             'seconds': sum(row['turn_seconds'] for row in usage) if usage else time.monotonic() - started,
-            'tokens_complete': bool(usage) and all(not row['calls_without_usage'] for row in usage),
+            'tokens_complete': (bool(usage) and all(not row['calls_without_usage'] for row in usage)
+                                and not any(json.loads(path.read_text()).get('interruptions')
+                                            for path in (directory / 'agent-state/researcher').glob('turn-*.json'))),
         }
         return result
 
@@ -259,14 +384,19 @@ class CampaignRounds:
         if path.exists():
             return json.loads(path.read_text())['verdict']
         snapshot = directory / 'review-snapshot'
-        if not snapshot.exists():
-            self.journal.restore(task['candidate_id'], snapshot)
+        damaged = self.snapshot(task['candidate_id'], snapshot)
+        checkpoint = directory / 'agent-state/reviewer'
+        if damaged and checkpoint.exists():
+            quarantine(checkpoint)
         role = (Path(__file__).resolve().parents[2] / 'arena/prompts/reviewer.md').read_text()
         result = self._agent('reviewer', task['candidate_id'], directory, (
             f'ARENA_ROLE: reviewer\nARENA_TASK: {task["candidate_id"]}\n{role}\n'
             + self.case_description + '\n' + (self.campaign / 'campaign.md').read_text() + '\n'
             f'Review this exact candidate: {snapshot}. Hypothesis: {task["hypothesis"]}. '
             f'Train results, when available: {directory / "train-result.json"}. '
+            f'Inspect controller-saved researcher responses and framework notices under '
+            f'{directory / "agent-responses/researcher"}, when present. Unresolved file-mutation '
+            'warnings require checking the actual frozen package; do not treat them as successful edits. '
             'Do not modify snapshots, register proposals, run checks, submit evaluations or delegate. '
             'Judge admissibility and implementation correctness. Low train quality, latency or '
             'throughput alone are not grounds to suppress public evaluation. '
@@ -281,6 +411,21 @@ class CampaignRounds:
             raise ValueError('Reviewer modified the frozen snapshot')
         if result.get('verdict') not in {'approve', 'reject'} or not isinstance(result.get('summary'), str):
             raise ValueError('Invalid independent review')
+        report = self.campaign / 'board/reviews' / f'{task["candidate_id"]}.md'
+        report.parent.mkdir(parents=True, exist_ok=True)
+        text = (f'# Review: {task["candidate_id"]}\n\n'
+                f'Verdict: **{result["verdict"]}**.\n\n'
+                f'Frozen digest: `{registered["digest"]}`.\n\n'
+                f'Snapshot: `{snapshot}`. Train evidence: `{directory / "train-result.json"}`.\n\n'
+                f'{result["summary"]}\n')
+        if report.exists() and report.read_text() != text:
+            notes = directory / 'review-notes'
+            notes.mkdir(exist_ok=True)
+            sequence = max((int(p.stem) for p in notes.glob('*.md') if p.stem.isdigit()), default=0) + 1
+            shutil.copyfile(report, notes / f'{sequence:06d}.md')
+        temporary = report.with_suffix('.md.tmp')
+        temporary.write_text(text)
+        temporary.replace(report)
         save(path, result)
         return result['verdict']
 
@@ -312,8 +457,7 @@ class CampaignRounds:
         else:
             self.journal.begin(measurement, identifier, **comparison, job=self.public_url)
         snapshot = directory / 'public-snapshot'
-        if not snapshot.exists():
-            self.journal.restore(identifier, snapshot)
+        self.snapshot(identifier, snapshot)
         bundle = Submission(candidates=[pack_candidate(identifier, snapshot)])
         if bundle.candidates[0].digest() != registered['digest']:
             raise ValueError('Public snapshot differs from the registered candidate')

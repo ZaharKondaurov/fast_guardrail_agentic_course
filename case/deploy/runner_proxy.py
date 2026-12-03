@@ -20,10 +20,12 @@ CONTRACT_FORMAT = '{{index .Config.Labels "org.ar12.benchmark-contract"}}'
 
 
 class RunnerPolicy:
-    def __init__(self, state, image):
+    def __init__(self, state, image, *, allow_performance=False, allow_persistent=False):
         if not re.fullmatch(r'sha256:[0-9a-f]{64}', image):
             raise ValueError('An isolated evaluator requires a pinned runner image ID')
         self.state, self.image = Path(state).resolve(), image
+        self.allow_performance = allow_performance
+        self.allow_persistent = allow_persistent
         self.names = set()
         self.namespace = secrets.token_hex(8)
         self.lock = threading.Lock()
@@ -104,12 +106,24 @@ class RunnerBroker(socketserver.ThreadingUnixStreamServer):
     def __init__(self, path, policy, docker, timeout):
         self.policy, self.docker, self.runner_timeout = policy, docker, float(timeout)
         self.active = set()
+        self.sessions = set()
+        self.connections = set()
+        self.closing = False
         self.active_lock = threading.Lock()
         super().__init__(str(path), BrokerRequest)
         os.chmod(path, 0o600)
 
     def server_close(self):
         super().server_close()
+        with self.active_lock:
+            self.closing = True
+            sessions = list(self.sessions)
+            connections = list(self.connections)
+        for stream in connections:
+            with suppress(OSError):
+                stream.shutdown(socket.SHUT_RDWR)
+        for session in sessions:
+            session.close()
         with self.active_lock:
             active = list(self.active)
         for name in active:
@@ -126,11 +140,21 @@ class RunnerBroker(socketserver.ThreadingUnixStreamServer):
         argv = self.policy.translate(message['argv'])
         data = base64.b64decode(message['input'], validate=True)
         if argv[0] == 'run':
+            if self.policy.allow_persistent:
+                raise ValueError('This metric requires a persistent candidate session')
             task = json.loads(data)
+            parameters = task.get('parameters', {}) if isinstance(task, dict) else None
+            performance = (self.policy.allow_performance
+                           and parameters == {'ar12_performance': 'ar12-train-performance-v1'})
             if (not isinstance(task, dict) or task.get('uses_model') is not False
                     or not isinstance(task.get('input'), str)
-                    or task.get('operation', 'solve') != 'solve' or task.get('parameters', {}) != {}):
-                raise ValueError('Only one model-free solve task is allowed')
+                    or task.get('operation', 'solve') != 'solve' or (parameters != {} and not performance)):
+                raise ValueError('Only model-free quality tasks or train-owned performance tasks are allowed')
+            if performance:
+                messages = json.loads(task['input'])
+                if (not isinstance(messages, list) or len(messages) != 100
+                        or any(not isinstance(text, str) for text in messages)):
+                    raise ValueError('A performance task requires exactly 100 train messages')
         elif data:
             raise ValueError('This Docker command does not accept input')
         process = subprocess.Popen([self.docker, *argv], stdin=subprocess.PIPE,
@@ -164,14 +188,30 @@ class RunnerBroker(socketserver.ThreadingUnixStreamServer):
 
 
 class BrokerRequest(socketserver.BaseRequestHandler):
+    def setup(self):
+        broker = cast(RunnerBroker, self.server)
+        with broker.active_lock:
+            broker.connections.add(self.request)
+
+    def finish(self):
+        broker = cast(RunnerBroker, self.server)
+        with broker.active_lock:
+            broker.connections.discard(self.request)
+
     def handle(self):
         self.request.settimeout(3600)
         try:
-            result = cast(RunnerBroker, self.server).execute(receive(self.request))
+            message = receive(self.request)
+            if isinstance(message, dict) and message.get('operation') == 'open':
+                from case.deploy.runner_session import serve_session
+                serve_session(cast(RunnerBroker, self.server), self.request, message)
+                return
+            result = cast(RunnerBroker, self.server).execute(message)
         except Exception:  # noqa: BLE001 -- do not expose the operator's host details.
             result = {'returncode': 126, 'stdout': '',
                       'stderr': base64.b64encode(b'Runner broker rejected the request\n').decode()}
-        send(self.request, result)
+        with suppress(OSError):
+            send(self.request, result)
 
 
 def client_main():

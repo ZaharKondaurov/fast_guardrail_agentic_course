@@ -19,6 +19,7 @@ config = json.loads(Path(sys.argv[1]).read_text())
 for key, default in (
     ("data_dir", None), ("closed_source_dir", "case/dataset/ar12-test"),
     ("release_id", None), ("max_solutions", 6), ("finalists", 2), ("output_count", 1),
+    ("round_size", 3),
 ):
     print(config[key] if default is None else config.get(key, default))
 PYCONFIG
@@ -30,6 +31,7 @@ release_id=${runtime[2]}
 max_solutions=${runtime[3]}
 finalists=${runtime[4]}
 winners=${runtime[5]}
+round_size=${runtime[6]}
 
 case "${1:-}" in
   prepare|setup|train|public|private|run) action=$1 ;;
@@ -174,6 +176,7 @@ PY
     exec .venv/bin/python case/deploy/agents.py run --workspace "$workspace" \
       --credentials "$credentials" --journal-dir "$run/agent-journal" \
       --image ar12-hermes:configured --network none \
+      --round-size "$round_size" \
       --train-url "$train_url" --train-token "$run/submit-token" \
       --public-url "$public_url" --public-token "$closed/public/submit-token" \
       --private-config --config "$private_config" --private-token "$closed/private/submit-token" \
@@ -187,6 +190,7 @@ PY
       --dataset "$closed/$action.jsonl" --state "$closed/$action" \
       --metric "$campaign/metric" --runner-image "$(<"$run/runner-image.txt")" \
       --journal "$run/search.sqlite3" --release-id "$release_id" \
-      --max-solutions "$max_solutions" --finalists "$finalists" --winners "$winners"
+      --max-solutions "$max_solutions" --finalists "$finalists" --winners "$winners" \
+      --performance-state "$run/performance"
     ;;
 esac

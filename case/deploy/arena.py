@@ -69,8 +69,12 @@ def build_runner(run):
         context = Path(directory)
         shutil.copyfile(DEPLOY / "runner.Dockerfile", context / "Dockerfile")
         metric_config = json.loads((run.parent / 'metric/metric.json').read_text())
-        measured_latency = metric_config['version'] == 'ar12-f1-latency-v2'
-        shutil.copyfile(DEPLOY / 'warm_runner.py' if measured_latency else ARENA / 'runner/main.py',
+        contracts = {'ar12-f1-latency-v2': ('warm_runner_legacy.py', 'ar12-warm-ipc-v1'),
+                     'ar12-f1-latency-v3': ('warm_runner_once.py', 'ar12-train-performance-v1'),
+                     'ar12-f1-latency-v4': ('warm_worker.py', 'ar12-persistent-train-v1'),
+                     'ar12-f1-latency-v5': ('warm_worker.py', 'ar12-persistent-train-v1')}
+        runner_source, contract = contracts.get(metric_config['version'], (None, 'none'))
+        shutil.copyfile(DEPLOY / runner_source if runner_source else ARENA / 'runner/main.py',
                         context / "main.py")
         shutil.copyfile(DEPLOY / 'warm_worker.py', context / 'warm_worker.py')
         subprocess.run([
@@ -82,7 +86,7 @@ def build_runner(run):
         image_id = context / "image-id"
         subprocess.run([
             "docker", "build", "--build-arg",
-            f"BENCHMARK_CONTRACT={'ar12-warm-ipc-v1' if measured_latency else 'none'}",
+            f'BENCHMARK_CONTRACT={contract}',
             "--iidfile", image_id, "--tag", "ar12-runner:local", context,
         ], check=True)
         run.mkdir(mode=0o700, exist_ok=True)
@@ -155,6 +159,7 @@ def serve(campaign, config, state, dataset, dataset_id, conditions, port, host="
         '--token', str(token_file), '--slots', str(state / 'slots'),
         '--host', host, '--port', str(port),
         '--runner-timeout', str(config['runner_timeout_seconds']),
+        '--performance-state', str(state / 'performance'),
     ]
     env = {
         **arena_env(),
@@ -189,7 +194,9 @@ def wait_for_service(url, process):
             with urlopen(url + "/healthz", timeout=1) as response:
                 if json.load(response) == {"status": "ok"}:
                     return
-        except URLError:
+        except (URLError, ConnectionError, TimeoutError):
+            # The TCP relay is bound before the isolated service's Unix socket is ready.
+            # It can close an early connection without an HTTP response; keep waiting.
             time.sleep(0.25)
     raise TimeoutError("Train evaluator did not start")
 

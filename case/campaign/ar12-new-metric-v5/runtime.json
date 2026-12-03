@@ -1,0 +1,19 @@
+{
+  "private_required": true,
+  "public_required": true,
+  "data_dir": "case/campaign/ar12-new-metric-v5/.run/data",
+  "source_train": ".run/ar12-grouped-v2-yanismiraoui-sourced/ar12.train.jsonl",
+  "evaluation_ids": "case/campaign/ar12-new-metric-v5/evaluation-ids.txt",
+  "dataset_id": "ar12-grouped-v2-sourced-train-holdout-v1",
+  "public_dataset_id": "ar12-grouped-v2-sourced-public-v1",
+  "closed_source_dir": ".run/ar12-grouped-v2-yanismiraoui-sourced",
+  "conditions_id": "ar12-new-metric-v5-seed42-v1",
+  "release_id": "ar12-new-metric-v5-seed42-v1",
+  "runner_timeout_seconds": 30,
+  "research_model": "deepseek/deepseek-v4.1-flash-1017",
+  "seed": 42,
+  "round_size": 3,
+  "max_solutions": 30,
+  "finalists": 3,
+  "output_count": 1
+}

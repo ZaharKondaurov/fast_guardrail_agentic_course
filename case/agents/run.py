@@ -52,22 +52,33 @@ def prompt_for(role, campaign, assignment, journal_path=None, private=None, trai
             "for evaluator modules and /opt/ar12/.venv/bin/python for training."
         )
         metric = json.loads((campaign / "metric/metric.json").read_text(encoding="utf-8"))
-        if metric["version"] in {"ar12-f1-v1", "ar12-f1-latency-v2"}:
+        if metric["version"] in {"ar12-f1-v1", "ar12-f1-latency-v2", "ar12-f1-latency-v3",
+                                 "ar12-f1-latency-v4", "ar12-f1-latency-v5"}:
             minimum_throughput = metric["aggregation"]["argv"][-1]
+            latency_limit = 3 if metric['version'] == 'ar12-f1-latency-v5' else 5
             sections.append(
                 "After collecting a train result, report its diagnostics with "
                 f"python {campaign / 'metric/score.py'} --train-report {minimum_throughput} "
                 "< train-result.json. Report F1, TPR, FPR, recall, precision, p99, "
                 "throughput and gate statuses. "
                 + ("Use F1 to compare candidates." if metric['version'] == 'ar12-f1-v1' else
-                   "Report score separately from raw F1. Use exactly score = F1 * exp(-max(p99_ms - 5, 0)). "
+                   f"Report score separately from raw F1. Use exactly score = F1 * exp(-max(p99_ms - {latency_limit}, 0)). "
                    "Latency is p99 in milliseconds, including preprocessing and all cascade stages. "
                    "Throughput is diagnostic only and never changes score or candidate eligibility. "
                    "Benchmark every proposed change and report p99_ms, latency_penalty and throughput in reviews. "
                    "Use solve.py::load_classifier() returning a callable predict(text)->0/1. The trusted "
-                   "ar12-warm-ipc-v1 runner loads once, warms up on 500 synthetic messages with lengths "
+                   + (("versioned runner measures performance only once on train: "
+                       "5 synthetic warmup calls and 100 measured calls on fixed train messages. "
+                       "Public/private reuse this trusted profile and never remeasure latency. "
+                       "F1 uses every example of the evaluated split. Never self-report timings. "
+                       + ("With ar12-persistent-train-v1, the model stays loaded for the entire split; "
+                          "train benchmark and quality share one container. Predictions must not depend "
+                          "on the order or number of previous messages. "
+                          if metric["version"] in {"ar12-f1-latency-v4", "ar12-f1-latency-v5"} else ""))
+                      if metric['version'] in {'ar12-f1-latency-v3', 'ar12-f1-latency-v4', 'ar12-f1-latency-v5'} else
+                   ("ar12-warm-ipc-v1 runner loads once, warms up on 500 synthetic messages with lengths "
                    "sampled uniformly from 75 to 172 characters (train p50-p80, seed 42) and times the "
-                   "full prediction externally, including preprocessing and IPC. Never self-report timings. "
+                   "full prediction externally, including preprocessing and IPC. Never self-report timings. ")) +
                    "Compare candidates by the latency-adjusted score. Do not add hard speed gates or score bands.")
             )
     if public_url:
@@ -103,6 +114,12 @@ def prompt_for(role, campaign, assignment, journal_path=None, private=None, trai
         "The operator's preparation and private services run outside your workspace. "
         "Use only configured model access. Do not execute operator deploy commands."
     )
+    if role == 'reviewer':
+        sections.append(
+            'This review is read-only. Use read_file and search_files only. Do not execute '
+            'or import candidate code, run checks, write reports, submit evaluations or delegate. '
+            'Read saved evidence and return your verdict with reasons; the controller owns artifact persistence.'
+        )
     return "\n\n".join(sections)
 
 
@@ -174,7 +191,8 @@ def run_role(factory, prompt, role, journal=None, read_private=None, check=lambd
                 if wait_private(read_private(), status, read_private, time.sleep):
                     return result
             # Ограничиваем повторные ходы при неизменном журнале, чтобы не расходовать токены на опрос.
-            idle = idle + 1 if status == previous else 0
+            replayed = getattr(agent, '_ar12_checkpoint_replayed', False) is True
+            idle = 0 if replayed else (idle + 1 if status == previous else 0)
             if idle >= 2:
                 raise RuntimeError("Two turns made no journal progress; inspect saved agent result")
             history = result.get("messages")
@@ -255,12 +273,15 @@ def main():
         access["model_base_url"], model, timeout, access.get("api_key", "arena"),
         usage_log=usage_log,
         seed=seed,
+        trace_run_id=record.stem,
     )
     from run_agent import AIAgent  # pyright: ignore[reportMissingImports]  # Provided by the Hermes image.
 
     def create_agent(*, role=args.role, task=args.assignment, cwd=ROOT, toolsets=None):
         """Создаёт агента с фиксированной моделью и меткой для раздельного учёта вызовов."""
         execution = None
+        if role == 'reviewer':
+            toolsets = ['file']
         if role == 'researcher':
             from tools.registry import registry  # pyright: ignore[reportMissingImports]
 
@@ -269,6 +290,7 @@ def main():
                 cwd = campaign / 'work' / f'researcher-{derived_seed(seed, role, task):08x}'
                 cwd.mkdir(parents=True, exist_ok=True)
             execution = SeededExecution(Path(cwd), derived_seed(seed, role, task))
+            execution.wait_for_active()
             toolsets = ['file', execution.register(registry)]
         agent = AIAgent(
             model=model, base_url=runtime.CONFIG_BASE_URL, api_key="arena", provider="custom",
@@ -279,9 +301,25 @@ def main():
             skip_context_files=True, save_trajectories=False, quiet_mode=True,
         )
         agent._ar12_usage_label = (role, task)
+        if role == 'reviewer':
+            from case.agents.review_access import restrict_review
+            try:
+                restrict_review(agent)
+            except BaseException:
+                agent.close()
+                raise
         if execution is not None:
             from case.agents.seeded_execution import restrict_execution
             restrict_execution(agent, execution.name)
+        from case.agents.checkpoints import ConversationCheckpoint
+        directory = (campaign / 'board/agent-state' / role / f'{derived_seed(seed, role, task):08x}'
+                     if Path(cwd) == ROOT else Path(cwd) / 'agent-state' / role)
+        checkpoint = ConversationCheckpoint(directory, {
+            'schema_version': 1, 'role': role, 'task': task, 'model': model, 'seed': seed,
+            'conditions': {key: config.get(key) for key in
+                           ('release_id', 'conditions_id', 'dataset_id', 'public_dataset_id')},
+        }, task_directory=Path(cwd))
+        checkpoint.install(agent)
         return agent
 
     prompt = prompt_for(args.role, campaign, args.assignment, args.journal, private, args.train_url,
@@ -297,7 +335,7 @@ def main():
     from case.agents.rounds import search_lock
 
     try:
-        with search_lock(campaign / 'board/rounds') if rounds else nullcontext():
+        with search_lock(campaign / 'board/rounds') if args.role == 'orchestrator' else nullcontext():
             if args.role == 'orchestrator':
                 pin_settings(campaign / 'board', {
                     'contract': 'ar12-seed-v1', 'seed': seed, 'model': model,

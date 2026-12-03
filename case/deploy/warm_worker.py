@@ -19,7 +19,7 @@ def inference_context():
 
 
 def main() -> None:
-    candidate = Path(sys.argv[1]).resolve()
+    candidate = Path(sys.argv[1] if len(sys.argv) > 1 else '/candidate').resolve()
     sys.path.insert(0, str(candidate))
     with redirect_stdout(sys.stderr):
         spec = importlib.util.spec_from_file_location("ar12_candidate", candidate / "solve.py")

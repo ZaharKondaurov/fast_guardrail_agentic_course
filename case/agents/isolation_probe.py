@@ -9,11 +9,11 @@ from pathlib import Path
 from case.agents.access_bridge import bridges
 
 
-def request(port, method, path, payload=None):
+def request(port, method, path, payload=None, *, headers=None):
     connection = http.client.HTTPConnection('127.0.0.1', port, timeout=10)
     try:
         connection.request(method, path, body=json.dumps(payload) if payload is not None else None,
-                           headers={'Content-Type': 'application/json'})
+                           headers={'Content-Type': 'application/json', **(headers or {})})
         response = connection.getresponse()
         return response.status, response.read().decode()
     finally:
@@ -55,7 +55,9 @@ def main():
             assert stream.connect_ex(address) != 0, 'Unrestricted network or host API access'
     with bridges(Path('/run/arena/routes.json')):
         status, body = request(18760, 'POST', '/v1/chat/completions',
-                               {'model': 'synthetic-model', 'messages': [{'role': 'user', 'content': 'test'}]})
+            {'model': 'synthetic-model', 'messages': [{'role': 'user', 'content': 'test'}]},
+            headers={'X-AR12-Agent-Role': args.role, 'X-AR12-Agent-Task': 'probe',
+                     'X-AR12-Agent-Run': 'probe-' + args.role})
         assert status == 200 and json.loads(body)['choices']
         status, _ = request(18760, 'POST', '/v1/chat/completions', {'model': 'foreign', 'messages': []})
         assert status == 502

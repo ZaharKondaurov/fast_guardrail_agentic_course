@@ -14,9 +14,13 @@ IGNORED = {'.git', '.run', '.results', '__pycache__', '.venv'}
 if __package__:
     from .agent_access import OperatorAccess
     from .agent_journal import validate_journal_directory
+    from .recover_public import pending_public_digests, recover_interrupted_public
+    from .upload_limits import MAX_BODY_BYTES
 else:
     from agent_access import OperatorAccess
     from agent_journal import validate_journal_directory
+    from recover_public import pending_public_digests, recover_interrupted_public
+    from upload_limits import MAX_BODY_BYTES
 
 
 def forbidden_input(path):
@@ -181,6 +185,8 @@ def docker_command(args, access):
     command[position:position] = mounts
     seed = origin['runtime'].get('seed', 42)
     environment = {'AR12_SEED': str(seed), 'PYTHONHASHSEED': str(seed),
+                   'PYTHONDONTWRITEBYTECODE': '1',
+                   'ARENA_MAX_BUNDLE_BYTES': str(MAX_BODY_BYTES),
                    'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1',
                    'NUMEXPR_NUM_THREADS': '1', 'TOKENIZERS_PARALLELISM': 'false',
                    'CUBLAS_WORKSPACE_CONFIG': ':4096:8'}
@@ -208,6 +214,14 @@ def run_agents(args):
             raise ValueError('--private-state is required for the operator completion archive')
         if args.public_url and args.public_state is None:
             raise ValueError('--public-state is required to archive public diagnostics')
+        if args.public_state is not None:
+            repaired = recover_interrupted_public(
+                args.public_state, Path(origin['campaign']) / '.run/recovery/public',
+                origin['runtime']['release_id'], apply=True,
+                pending=pending_public_digests(args.journal_dir / 'search.sqlite3'),
+            )
+            if repaired:
+                print(f'Restored {len(repaired)} interrupted public evaluation(s); evidence backed up.', flush=True)
     with OperatorAccess(args, start=not args.print_command) as access:
         command = docker_command(args, access)
         if args.print_command:

@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 from evaluator.search import Journal
 
-from case.deploy.agent_access import OperatorAccess, Route
+from case.deploy.agent_access import MAX_BODY, GatewayRequest, OperatorAccess, Route
 from case.deploy.agent_journal import isolate_journal, validate_journal_directory
 from case.deploy.agents import docker_command, validate_workspace
 
@@ -70,8 +70,10 @@ def test_agent_has_no_operator_run_mount_real_credentials_or_external_network(ag
         assert 'case.agents.access_bridge' in command
         assert command[command.index('--public-url') + 1].startswith('http://127.0.0.1:')
         assert 'PYTHONHASHSEED=42' in command
+        assert 'PYTHONDONTWRITEBYTECODE=1' in command
         assert 'AR12_SEED=42' in command
         assert 'OMP_NUM_THREADS=1' in command
+        assert f'ARENA_MAX_BUNDLE_BYTES={MAX_BODY}' in command
 
 
 def test_operator_gateway_pins_model_sampling():
@@ -86,6 +88,16 @@ def test_operator_gateway_pins_model_sampling():
         'model': 'fixed', 'messages': [], 'seed': 999, 'temperature': 1, 'top_p': 0.1,
     }).encode(), transport)
     assert (captured[0]['seed'], captured[0]['temperature'], captured[0]['top_p']) == (123, 0, 1)
+
+
+def test_proxy_reports_oversized_upload_as_413_without_reading_or_forwarding_it():
+    handler = object.__new__(GatewayRequest)
+    handler.headers = {'Content-Length': str(MAX_BODY + 1)}
+    handler.send_error = Mock()
+    handler.rfile = Mock()
+    handler.handle_request()
+    handler.send_error.assert_called_once_with(413, 'Request body too large')
+    handler.rfile.read.assert_not_called()
 
 
 def test_operator_run_with_private_artifacts_cannot_be_mounted(agent_inputs):

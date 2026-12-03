@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import threading
 from contextlib import ExitStack
@@ -28,7 +29,11 @@ class FakeBackend(BaseHTTPRequestHandler):
         if kind == 'model':
             body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             assert body['model'] == 'synthetic-model'
-            result = {'choices': [{'message': {'role': 'assistant', 'content': 'synthetic'}}]}
+            assert not self.headers.get('X-AR12-Agent-Role')
+            result = {'id': 'synthetic-length', 'choices': [{'finish_reason': 'length',
+                      'message': {'role': 'assistant', 'content': '', 'reasoning': 'synthetic raw reasoning'}}],
+                      'usage': {'prompt_tokens': 10, 'completion_tokens': 5, 'total_tokens': 15,
+                                'completion_tokens_details': {'reasoning_tokens': 5}}}
         elif kind == 'train':
             result = {'split': 'train', 'params': {'dataset_id': 'current-train', 'conditions_id': 'current'},
                       'examples': [{'input': 'allowed synthetic train'}]}
@@ -111,12 +116,23 @@ def main():
                     '--foreign-port', str(backend.server_port), '--forbidden', json.dumps([
                         str(datasets / 'public.jsonl'), str(datasets / 'private.jsonl'),
                         str(foreign), str(run / 'operator-private-report.json'), str(credentials),
+                        str(run / 'model-traces'), str(access.traces.directory / 'session.json'),
                     ])]
                 result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=60)
                 (args.output_dir / f'{role}.log').write_text(result.stdout + result.stderr)
                 if result.returncode:
                     raise RuntimeError(f'{role} isolation failed; see {args.output_dir / f"{role}.log"}')
                 reports[role] = json.loads(result.stdout)
+                saved = list(access.traces.directory.glob('*/record.json'))
+                assert len(saved) == 1
+                trace = json.loads(saved[0].read_text())
+                assert trace['finish_reasons'] == ['length'] and trace['usage']['total_tokens'] == 15
+                assert trace['role'] == role and trace['task'] == 'probe' and trace['run_id'] == 'probe-' + role
+                assert json.loads((saved[0].parent / 'response.body').read_text())['choices'][0]['message'][
+                    'reasoning'] == 'synthetic raw reasoning'
+                reports[role]['operator_traces_hidden'] = True
+                reports[role]['raw_length_response_saved'] = True
+                shutil.copytree(access.traces.directory, args.output_dir / f'{role}-model-traces')
         (args.output_dir / 'summary.json').write_text(json.dumps({'image': image, 'roles': reports}, indent=2) + '\n')
         print(json.dumps(reports))
 

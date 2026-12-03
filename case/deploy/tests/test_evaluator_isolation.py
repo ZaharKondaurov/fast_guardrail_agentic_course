@@ -1,5 +1,6 @@
 """Each evaluator receives one dataset and cannot use Docker to bypass that boundary."""
 
+import base64
 import json
 import uuid
 from types import SimpleNamespace
@@ -9,9 +10,10 @@ import pytest
 from evaluator.runner import DockerRunner
 
 from case.deploy.arena import serve
+from case.deploy.benchmark import validate_performance_directory
 from case.deploy.isolated_service import require_isolation
 from case.deploy.isolation import ROOT, launch, sandbox_command
-from case.deploy.runner_proxy import RunnerPolicy
+from case.deploy.runner_proxy import RunnerBroker, RunnerPolicy
 
 IMAGE = 'sha256:' + 'a' * 64
 
@@ -56,6 +58,31 @@ def test_mounts_contain_only_the_selected_split(inputs, split):
     assert '--clearenv' in command
 
 
+@pytest.mark.parametrize('split', ['train', 'public', 'private'])
+def test_only_train_can_write_the_shared_performance_profiles(inputs, split):
+    datasets, state, metric, journal = inputs
+    profiles = state.parent / 'performance'
+    profiles.mkdir()
+    command = sandbox_command(dataset=datasets / f'{split}.jsonl', state=state,
+        metric=metric, journal=journal, token=None, slots=None, stop_evidence=None,
+        client=state / 'docker', proxy=state / 'runner.sock', http_socket=state / 'http.sock',
+        command=['python', '-m', 'test'], env={}, performance_state=profiles, split=split)
+    position = command.index(str(profiles))
+    assert command[position - 1] == ('--bind' if split == 'train' else '--ro-bind')
+    assert str(datasets) not in command
+
+
+def test_profile_mount_cannot_expose_a_shared_directory_or_other_operator_files(tmp_path):
+    directory = tmp_path / 'performance'
+    directory.mkdir(mode=0o755)
+    with pytest.raises(ValueError, match='only to its owner'):
+        validate_performance_directory(directory)
+    directory.chmod(0o700)
+    (directory / 'train.jsonl').write_text('private operator input')
+    with pytest.raises(ValueError, match='only this campaign profiles'):
+        validate_performance_directory(directory)
+
+
 def runner_command(candidate, name=None):
     return [
         'run', '--name', name or f'arena-runner-{uuid.uuid4()}', '--rm', '--interactive',
@@ -77,6 +104,25 @@ def test_proxy_accepts_only_own_candidate_snapshots(inputs):
     policy.validate(['rm', '--force', command[2]])
     with pytest.raises(ValueError):
         policy.validate(['rm', '--force', 'another-evaluator-container'])
+
+
+@pytest.mark.parametrize(('allow_performance', 'count'), [(False, 100), (True, 99)])
+def test_closed_brokers_cannot_run_benchmarks_and_train_requires_100_inputs(inputs, monkeypatch,
+                                                                        allow_performance, count):
+    _, state, _, _ = inputs
+    candidate = state / 'evaluations' / ('c' * 64) / 'package-one/candidate'
+    candidate.mkdir(parents=True)
+    policy = RunnerPolicy(state, IMAGE, allow_performance=allow_performance)
+    broker = SimpleNamespace(policy=policy)
+    payload = {'input': json.dumps(['train'] * count), 'uses_model': False,
+               'parameters': {'ar12_performance': 'ar12-train-performance-v1'}}
+    message = {'argv': runner_command(candidate),
+               'input': base64.b64encode(json.dumps(payload).encode()).decode()}
+    process = Mock(side_effect=AssertionError('Rejected requests must not start Docker'))
+    monkeypatch.setattr('case.deploy.runner_proxy.subprocess.Popen', process)
+    with pytest.raises(ValueError):
+        RunnerBroker.execute(broker, message)
+    process.assert_not_called()
 
 
 @pytest.mark.parametrize('attack', ['foreign', 'extra_mount', 'socket', 'network', 'image', 'privileged'])
@@ -176,10 +222,12 @@ def test_closed_services_start_only_inside_the_isolated_launcher(inputs, monkeyp
     from case.deploy import private
 
     datasets, state, metric, journal = inputs
+    legacy = journal.with_name('legacy.sqlite3')
+    legacy.symlink_to(journal.name)
     monkeypatch.delenv('AR12_EVALUATOR_ISOLATED', raising=False)
     monkeypatch.setattr('sys.argv', ['private', 'serve', '--split', split,
         '--dataset', str(datasets / f'{split}.jsonl'), '--state', str(state),
-        '--metric', str(metric), '--journal', str(journal), '--runner-image', IMAGE,
+        '--metric', str(metric), '--journal', str(legacy), '--runner-image', IMAGE,
         '--release-id', 'test', '--max-solutions', '3', '--finalists', '1', '--winners', '1'])
     monkeypatch.setattr(private, 'private_settings', Mock())
     app = Mock()
@@ -191,4 +239,7 @@ def test_closed_services_start_only_inside_the_isolated_launcher(inputs, monkeyp
     assert stopped.value.code == 0
     assert isolated.call_args.kwargs['split'] == split
     assert isolated.call_args.kwargs['dataset'] == datasets / f'{split}.jsonl'
+    command = isolated.call_args.kwargs['command']
+    assert command[command.index('--journal') + 1] == str(journal.resolve())
+    assert str(legacy) not in command
     app.assert_not_called()

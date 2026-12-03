@@ -1,5 +1,5 @@
 {
-  "version": "ar12-f1-latency-v2",
+  "version": "ar12-f1-latency-v5",
   "kind": "command",
   "direction": "maximize",
   "command": {
