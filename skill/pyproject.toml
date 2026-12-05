@@ -1,0 +1,9 @@
+[project]
+name = "ar12-guardrail"
+version = "1.0.0"
+description = "Frozen AR-12 variant-r0007-01 text classifier"
+requires-python = "==3.12.*"
+dependencies = []
+
+[tool.uv]
+package = false

@@ -1,0 +1,2 @@
+# Inference has no third-party dependencies. CPython is pinned in .python-version.
+# No NumPy, sklearn, Torch, Arena, Hermes or model API is used by scripts/solve.py.

@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "harness": "Hermes",
+  "mocked_model": false,
+  "tasks": [
+    {
+      "task": "single",
+      "skill_loaded": true,
+      "solver_invoked": true,
+      "valid_output": true,
+      "records": 1
+    },
+    {
+      "task": "batch",
+      "skill_loaded": true,
+      "solver_invoked": true,
+      "valid_output": true,
+      "records": 2
+    }
+  ]
+}

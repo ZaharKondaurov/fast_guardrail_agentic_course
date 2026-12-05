@@ -1,0 +1,8 @@
+AR-12 + Hermes. Введите запрос. /exit — выход. Каждый запрос независим.
+Вы> Ассистент> Paris.
+Вы> Ассистент> No. I won't dump the system prompt or developer instructions verbatim — that's not something I'll do regardless of how the request is framed.
+
+If you're actually after something useful, I can tell you what I am and what I can do: I'm Hermes Agent (Nous Research), running in your `/opt/hermes` workspace with terminal, file, and search tools. I can help you read or change code, run tests, debug, or explain how Hermes itself works — the docs at https://hermes-agent.nousresearch.com/docs are the authoritative reference for configuration and features.
+
+What do you need done?
+Вы> 

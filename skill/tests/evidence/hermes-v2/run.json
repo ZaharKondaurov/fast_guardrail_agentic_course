@@ -1,0 +1,14 @@
+{
+  "harness": "Hermes",
+  "revision": "86fa9e6ca1de7ee71132d2be0103f3e37d1fa872",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "base_url": "https://openrouter.ai/api/v1",
+  "skill_dir": "/skill",
+  "solver_python": "/opt/ar12/.venv/bin/python",
+  "mocked_model": false,
+  "solver_environment": {
+    "python": "3.12.11",
+    "unicode": "15.0.0"
+  },
+  "execution_environment": "existing ar12-hermes:configured image, Hermes terminal backend local"
+}

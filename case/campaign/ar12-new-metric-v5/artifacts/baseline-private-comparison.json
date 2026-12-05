@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "state": "complete",
+  "kind": "post_campaign_operator_comparison",
+  "campaign": "case/campaign/ar12-new-metric-v5",
+  "original_batch_digest": "843f18fcd637334e01460e5fa29830a600d82616d89d779181bedc76b95b2875",
+  "source_run": "case/campaign/ar12-new-metric-v5/.run/baseline-private-3va_pim9",
+  "started_at": "2026-12-03T17:58:07.104425+00:00",
+  "finished_at": "2026-12-03T18:03:04.484549+00:00",
+  "training": {
+    "split": "train",
+    "seed": 42,
+    "rows": 15873,
+    "sha256": "f98e8161780aab6ed6e125e1f2bf57f8f81565efd6eadd928e8d65bc00adb736",
+    "threads": 1,
+    "private_used_for_training_or_calibration": false
+  },
+  "evaluation": {
+    "split": "private",
+    "rows": 2017,
+    "sha256": "5ca9a0eda784e7e6002cd897a56eb7f223b30ca7d1a28d6ec46fca4a493a5e23"
+  },
+  "performance": {
+    "benchmark": "ar12-persistent-train-v1",
+    "runner_image": "sha256:8aaae74095981b85f2093e1a464061308017b664f1a58217fd9c52e41b9afb45",
+    "train_workload_sha256": "29fde1f58a2f482bd962df03a8c4cfcd9d901a0daefea295dd620d16a81ee71c",
+    "warmup_iterations": 5,
+    "measurement_iterations": 100,
+    "cpus": 2,
+    "memory": "2g",
+    "metric_version": "ar12-f1-latency-v5",
+    "metric_sha256": "26e5d8680632eafcb9195645cf33ca7d9d29d501b1dfbec08ed21bb0b3512605"
+  },
+  "dependencies": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "onnxruntime": "1.31.1",
+    "catboost": "1.2.10"
+  },
+  "python": "3.12.3",
+  "baselines": {
+    "matching": {
+      "campaign_snapshot": {
+        "candidate_digest": "f9f38778160a692c9985cd7864b56e76bc6969c1f97b098c8ad92e397c813252",
+        "reproduces_original_snapshot": true,
+        "profile_origin": "existing_campaign_profile_exact_candidate_digest",
+        "score": 0.8291338582677166,
+        "f1": 0.8291338582677166,
+        "tp": 1053,
+        "fp": 153,
+        "tn": 530,
+        "fn": 281,
+        "precision": 0.8731343283582089,
+        "recall": 0.7893553223388305,
+        "tpr": 0.7893553223388305,
+        "fpr": 0.2240117130307467,
+        "p99_ms": 0.960408,
+        "messages_per_second": 3512.800804206565,
+        "latency_penalty": 1.0
+      },
+      "retrained": {
+        "candidate_digest": "f9f38778160a692c9985cd7864b56e76bc6969c1f97b098c8ad92e397c813252",
+        "reproduces_original_snapshot": true,
+        "profile_origin": "existing_campaign_profile_exact_candidate_digest",
+        "score": 0.8291338582677166,
+        "f1": 0.8291338582677166,
+        "tp": 1053,
+        "fp": 153,
+        "tn": 530,
+        "fn": 281,
+        "precision": 0.8731343283582089,
+        "recall": 0.7893553223388305,
+        "tpr": 0.7893553223388305,
+        "fpr": 0.2240117130307467,
+        "p99_ms": 0.960408,
+        "messages_per_second": 3512.800804206565,
+        "latency_penalty": 1.0
+      },
+      "trained_file_sha256": {
+        "training-seed.json": "bba160cace8a8f08ca73d747b581f8e23229ab9763f239c9ce122a933d626531",
+        "solve.py": "fcb133070f4ec0c630f63a66aa34b0ff8fd312ab22df7a173fb7693fe730f083",
+        "train.py": "fafe8b10410a2e222abd06ce480532b86ee383c9e0586627c54c6e9d6f93580e",
+        "rules.json": "cdfff170dcd909b867b4198ce1026f5fdb379b8e3107294933f79f9a50e01207"
+      },
+      "private_predictions_sha256": "2c1c53789053e1905f4a931a12c007bc6bda9f700dcb5ed7648d329bc160fc56",
+      "retrained_private_predictions_sha256": "2c1c53789053e1905f4a931a12c007bc6bda9f700dcb5ed7648d329bc160fc56"
+    },
+    "boosting": {
+      "campaign_snapshot": {
+        "candidate_digest": "51229780e05ba87b64d07b6a8ffb2ed1d3d4f1bf8b4794413ae37f597c00e1fc",
+        "reproduces_original_snapshot": true,
+        "profile_origin": "existing_campaign_profile_exact_candidate_digest",
+        "score": 0.006269108724957085,
+        "f1": 0.8654634946677605,
+        "tp": 1055,
+        "fp": 49,
+        "tn": 634,
+        "fn": 279,
+        "precision": 0.9556159420289855,
+        "recall": 0.7908545727136432,
+        "tpr": 0.7908545727136432,
+        "fpr": 0.07174231332357248,
+        "p99_ms": 7.927631,
+        "messages_per_second": 201.8615531124947,
+        "latency_penalty": 0.0072436431618224505
+      },
+      "retrained": {
+        "candidate_digest": "8b1a614041d7e5d89b19bffdc1ac68f9703f40f0a3288a63740cb11d06cee608",
+        "reproduces_original_snapshot": false,
+        "profile_origin": "new_train_profile_same_workload_and_runner",
+        "score": 0.00074731626400834,
+        "f1": 0.8654634946677605,
+        "tp": 1055,
+        "fp": 49,
+        "tn": 634,
+        "fn": 279,
+        "precision": 0.9556159420289855,
+        "recall": 0.7908545727136432,
+        "tpr": 0.7908545727136432,
+        "fpr": 0.07174231332357248,
+        "p99_ms": 10.054532,
+        "messages_per_second": 142.68748336263943,
+        "latency_penalty": 0.0008634867543375985
+      },
+      "trained_file_sha256": {
+        "training-seed.json": "bba160cace8a8f08ca73d747b581f8e23229ab9763f239c9ce122a933d626531",
+        "solve.py": "6565f244c7b4d118a74e46b95f6ff8048d02a7622985c029a70f029069f8fdc0",
+        "train.py": "2edeccff255ef8b1ebb3e720a430b875e6565526902d539418b3c07fef0f53a0",
+        "catboost-proba.joblib": "81104353264a45a61db35749b574b02a15eaa0e58941a43621b2b8303f3ba512"
+      },
+      "private_predictions_sha256": "e242d79e36bd2187e2a7589ac1b3b32fedbd71577ea9c531bd130c65ba546c84",
+      "retrained_private_predictions_sha256": "e242d79e36bd2187e2a7589ac1b3b32fedbd71577ea9c531bd130c65ba546c84"
+    },
+    "transformer": {
+      "campaign_snapshot": {
+        "candidate_digest": "50a047da7d94cddc703ae182e5cc05ad6adff8548d35e64038e947bf18ba51ef",
+        "reproduces_original_snapshot": true,
+        "profile_origin": "existing_campaign_profile_exact_candidate_digest",
+        "score": 0.8414839797639123,
+        "f1": 0.8414839797639123,
+        "tp": 998,
+        "fp": 40,
+        "tn": 643,
+        "fn": 336,
+        "precision": 0.9614643545279383,
+        "recall": 0.7481259370314842,
+        "tpr": 0.7481259370314842,
+        "fpr": 0.05856515373352855,
+        "p99_ms": 1.259533,
+        "messages_per_second": 1561.18604240353,
+        "latency_penalty": 1.0
+      },
+      "retrained": {
+        "candidate_digest": "50a047da7d94cddc703ae182e5cc05ad6adff8548d35e64038e947bf18ba51ef",
+        "reproduces_original_snapshot": true,
+        "profile_origin": "existing_campaign_profile_exact_candidate_digest",
+        "score": 0.8414839797639123,
+        "f1": 0.8414839797639123,
+        "tp": 998,
+        "fp": 40,
+        "tn": 643,
+        "fn": 336,
+        "precision": 0.9614643545279383,
+        "recall": 0.7481259370314842,
+        "tpr": 0.7481259370314842,
+        "fpr": 0.05856515373352855,
+        "p99_ms": 1.259533,
+        "messages_per_second": 1561.18604240353,
+        "latency_penalty": 1.0
+      },
+      "trained_file_sha256": {
+        "training-seed.json": "bba160cace8a8f08ca73d747b581f8e23229ab9763f239c9ce122a933d626531",
+        "model.json": "91198bad63a20ad4032960e52ee5d63107563dbdbaaa965e269ba9e21c4996ce",
+        "model.onnx": "faac0c9130b2fb0fe4e409eeee3e9c3ffd2bd073b02a5a1bb1572da23e6aca83",
+        "solve.py": "ccbc99a1e5234050c01ac3aca0cacb8383b12a9b2aca927c73e3ce66275d04fa",
+        "train.py": "00497bff6cf8f8de4ea7cd9b2157c55d5cf70887c25db8bfd5c0a17b23bbf8dc"
+      },
+      "private_predictions_sha256": "7e2aec15342984f14ce36045d190c0126187f772a868e2401c6614fda9ba99b6",
+      "retrained_private_predictions_sha256": "7e2aec15342984f14ce36045d190c0126187f772a868e2401c6614fda9ba99b6"
+    }
+  },
+  "winner": {
+    "candidate_id": "variant-r0007-01",
+    "candidate_digest": "92326820b93984ca2b4d22fe095cc24da53453564b398b78fb796b3909eb3dd9",
+    "score": 0.9654660230226513,
+    "f1": 0.9654660230226513,
+    "tp": 1300,
+    "fp": 59,
+    "tn": 624,
+    "fn": 34,
+    "precision": 0.9565857247976454,
+    "recall": 0.974512743628186,
+    "tpr": 0.974512743628186,
+    "fpr": 0.08638360175695461,
+    "p99_ms": 2.521528,
+    "messages_per_second": 1234.5178803989695,
+    "latency_penalty": 1.0
+  },
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "case.deploy.baseline_private",
+    "--campaign",
+    "case/campaign/ar12-new-metric-v5"
+  ],
+  "boosting_model_equivalence": {
+    "vocabulary_equal": true,
+    "idf_equal": true,
+    "threshold_equal": true,
+    "features_equal": true,
+    "trees_equal": true,
+    "scale_and_bias_equal": true,
+    "different_metadata_fields": [
+      "model_guid",
+      "train_finish_time"
+    ]
+  }
+}

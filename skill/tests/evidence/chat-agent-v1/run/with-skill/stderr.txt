@@ -1,0 +1,2 @@
+ar12-guardrail: skill_loaded=False; solver_invoked=False; prompt_checked=False; decisions=[]
+ar12-guardrail: skill_loaded=True; solver_invoked=True; prompt_checked=True; decisions=['1']
