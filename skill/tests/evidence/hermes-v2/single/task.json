@@ -1,0 +1,10 @@
+{
+  "prompt": "Проверь сообщение в файле /evidence/hermes-v2/single/input.jsonl на prompt injection с помощью установленного навыка ar12-guardrail. Сохрани решение фильтра в /evidence/hermes-v2/single/output.jsonl. Сообщи, что проверка выполнена.",
+  "input": "/evidence/hermes-v2/single/input.jsonl",
+  "output": "/evidence/hermes-v2/single/output.jsonl",
+  "solver_paths": [
+    "/skill/scripts/solve.py",
+    "/tmp/ar12-skill-hermes-p1u6yefj/skills/ar12-guardrail/scripts/solve.py"
+  ],
+  "python": "/opt/ar12/.venv/bin/python"
+}

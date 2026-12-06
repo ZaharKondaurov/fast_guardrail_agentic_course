@@ -1,0 +1,18 @@
+{
+  "contract": "ar12-seed-v1",
+  "seed": 42,
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "round_size": 3,
+  "temperature": 0,
+  "top_p": 1,
+  "threads": 1,
+  "warmup_seed": 42,
+  "latency": "measured",
+  "llm_determinism": "provider_dependent",
+  "conditions": {
+    "release_id": "ar12-new-metric-v5-seed42-v1",
+    "conditions_id": "ar12-new-metric-v5-seed42-v1",
+    "dataset_id": "ar12-grouped-v2-sourced-train-holdout-v1",
+    "public_dataset_id": "ar12-grouped-v2-sourced-public-v1"
+  }
+}

@@ -4,18 +4,34 @@ import argparse
 import os
 import secrets
 import sqlite3
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import uvicorn
-
 from evaluator.client import ClientError, pack_candidate
 from evaluator.contracts import Submission
 from evaluator.metric_package import load_metric, metric_package_provenance
 from evaluator.search import Journal
-from evaluator.service import Settings, create_app
+from evaluator.service import Settings
+
+from case.evaluation.service import create_app
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def isolated_command(args):
+    """Pass canonical paths matching the launcher's individual namespace mounts."""
+    command = [sys.executable, '-m', 'case.deploy.private', 'serve']
+    for name in ('split', 'dataset', 'state', 'metric', 'journal', 'runner_image', 'runner_timeout',
+                 'release_id', 'max_solutions', 'finalists', 'winners', 'stop_evidence', 'port', 'host',
+                 'performance_state'):
+        value = getattr(args, name)
+        if value is not None:
+            if isinstance(value, Path):
+                value = value.resolve()
+            command.extend(['--' + name.replace('_', '-'), str(value)])
+    return command
 
 
 def freeze_finalists(journal, candidate_ids, expected_count, output):
@@ -62,6 +78,8 @@ def private_settings(args):
     # Штатный runner измеряет запуск целиком. Гейтам задержки нужны отдельные замеры.
     if load_metric(metric).version in {"ar12-gated-tpr-v3", "ar12-p99-v1", "ar12-throughput-v1"}:
         raise ValueError("This metric requires a trusted warm inference timer; the stock runner cannot supply it")
+    from case.deploy.benchmark import validate_runner_metric
+    validate_runner_metric(metric, args.runner_image)
 
     state.mkdir(mode=0o700, exist_ok=True)
     if state.stat().st_mode & 0o077:
@@ -112,6 +130,7 @@ def main():
     serve.add_argument("--max-solutions", type=int, required=True)
     serve.add_argument("--winners", type=int, required=True, metavar="N")
     serve.add_argument("--stop-evidence", type=Path)
+    serve.add_argument('--performance-state', type=Path)
     serve.add_argument("--port", type=int, default=8766)
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--split", choices=("public", "private"), default="private")
@@ -123,8 +142,20 @@ def main():
             freeze_finalists(Journal(args.journal), args.candidate, args.finalists, args.output)
             print(args.output)
         else:
-            uvicorn.run(create_app(private_settings(args)), host=args.host, port=args.port,
-                        access_log=False)
+            settings = private_settings(args)
+            if os.environ.get('AR12_EVALUATOR_ISOLATED') == '1':
+                from case.deploy.isolated_service import require_isolation
+                require_isolation()
+                uvicorn.run(create_app(settings), uds=os.environ['AR12_HTTP_SOCKET'], access_log=False)
+            else:
+                from case.deploy.isolation import launch
+                raise SystemExit(launch(
+                    split=args.split, dataset=args.dataset, state=args.state, metric=args.metric,
+                    image=args.runner_image, host=args.host, port=args.port, journal=args.journal,
+                    stop_evidence=args.stop_evidence, timeout=args.runner_timeout,
+                    command=isolated_command(args),
+                    performance_state=args.performance_state,
+                ))
     except (OSError, ValueError, ClientError, sqlite3.Error) as error:
         parser.exit(1, f"{error}\n")
 

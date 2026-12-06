@@ -1,0 +1,23 @@
+{
+  "candidate_id": "variant-r0007-01",
+  "candidate_digest": "92326820b93984ca2b4d22fe095cc24da53453564b398b78fb796b3909eb3dd9",
+  "campaign": "ar12-new-metric-v5",
+  "release_id": "ar12-new-metric-v5-seed42-v1",
+  "batch_digest": "843f18fcd637334e01460e5fa29830a600d82616d89d779181bedc76b95b2875",
+  "metric_version": "ar12-f1-latency-v5",
+  "private": {
+    "score": 0.9654660230226513,
+    "f1": 0.9654660230226513,
+    "p99_ms": 2.521528,
+    "messages_per_second": 1234.5178803989695,
+    "tpr": 0.974512743628186,
+    "fpr": 0.08638360175695461
+  },
+  "python": "3.12.11",
+  "byteorder": "little",
+  "files": {
+    "solve.py": "2f64bfa0d3c56ff6ee82d1e87e1ab32ef4387bdfc40542cc4069184d645d8910",
+    "model.json": "57a850485195a7c305cf2f36a566dfe6a57a91cb15816ff8256224b9745fac91",
+    "weights.bin": "877a5ce82c3964066423852ce73f52f213ad7902f42b1e4c0e696ffc0b132ac3"
+  }
+}

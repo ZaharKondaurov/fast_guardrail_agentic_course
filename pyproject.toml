@@ -6,6 +6,7 @@ dependencies = ["datasets==3.6.0"]
 
 [dependency-groups]
 dev = ["pytest>=8,<9"]
+dataset-split = ["scikit-learn>=1.6,<2", "sentence-transformers>=5,<6"]
 boosting = ["catboost>=1.2,<2", "scikit-learn>=1.6,<2"]
 transformer = [
     "onnx>=1.17,<2",

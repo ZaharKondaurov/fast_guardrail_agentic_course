@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3029 1195" width="3029" height="1195" role="img" aria-labelledby="title desc">
+<title id="title">Родословная решений кампании</title>
+<desc id="desc">Стрелки направлены от родителей к потомкам. Синим отмечены финалисты. Поколение вычислено по связям родителей.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#718096"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#17212b">
+<text x="32" y="37" font-size="24" font-weight="600">Родословная решений</text>
+<text x="32" y="64" font-size="14" fill="#52606d">30 предложений · 34 связей · 3 финалиста</text>
+<rect x="32" y="79" width="12" height="12" fill="#e8f0ff" stroke="#315fc4"/>
+<text x="52" y="90" font-size="13">Финалист · стрелка: родитель → потомок</text>
+<text x="32" y="171" font-size="13" fill="#52606d">Поколение 0</text>
+<text x="417" y="171" font-size="13" fill="#52606d">Поколение 1</text>
+<text x="802" y="171" font-size="13" fill="#52606d">Поколение 2</text>
+<text x="1187" y="171" font-size="13" fill="#52606d">Поколение 3</text>
+<text x="1572" y="171" font-size="13" fill="#52606d">Поколение 4</text>
+<text x="1957" y="171" font-size="13" fill="#52606d">Поколение 5</text>
+<text x="2342" y="171" font-size="13" fill="#52606d">Поколение 6</text>
+<text x="2727" y="171" font-size="13" fill="#52606d">Поколение 7</text>
+<path class="edge" data-parent="matching" data-child="variant-r0001-01" d="M 302 557.0 C 359.5 557.0, 359.5 557.0, 417 557.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>matching → variant-r0001-01</title></path>
+<path class="edge" data-parent="boosting" data-child="variant-r0001-02" d="M 302 665.0 C 359.5 665.0, 359.5 665.0, 417 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>boosting → variant-r0001-02</title></path>
+<path class="edge" data-parent="transformer" data-child="variant-r0001-03" d="M 302 773.0 C 359.5 773.0, 359.5 773.0, 417 773.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>transformer → variant-r0001-03</title></path>
+<path class="edge" data-parent="variant-r0001-01" data-child="variant-r0002-01" d="M 687 557.0 C 744.5 557.0, 744.5 557.0, 802 557.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0001-01 → variant-r0002-01</title></path>
+<path class="edge" data-parent="variant-r0001-01" data-child="variant-r0002-02" d="M 687 557.0 C 744.5 557.0, 744.5 665.0, 802 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0001-01 → variant-r0002-02</title></path>
+<path class="edge" data-parent="variant-r0001-01" data-child="variant-r0002-03" d="M 687 557.0 C 744.5 557.0, 744.5 773.0, 802 773.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0001-01 → variant-r0002-03</title></path>
+<path class="edge" data-parent="variant-r0002-01" data-child="variant-r0003-01" d="M 1072 557.0 C 1129.5 557.0, 1129.5 665.0, 1187 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0002-01 → variant-r0003-01</title></path>
+<path class="edge" data-parent="variant-r0002-02" data-child="variant-r0003-01" d="M 1072 665.0 C 1129.5 665.0, 1129.5 665.0, 1187 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0002-02 → variant-r0003-01</title></path>
+<path class="edge" data-parent="variant-r0002-01" data-child="variant-r0003-02" d="M 1072 557.0 C 1129.5 557.0, 1129.5 773.0, 1187 773.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0002-01 → variant-r0003-02</title></path>
+<path class="edge" data-parent="variant-r0002-02" data-child="variant-r0003-02" d="M 1072 665.0 C 1129.5 665.0, 1129.5 773.0, 1187 773.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0002-02 → variant-r0003-02</title></path>
+<path class="edge" data-parent="variant-r0002-01" data-child="variant-r0003-03" d="M 1072 557.0 C 1129.5 557.0, 1129.5 557.0, 1187 557.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0002-01 → variant-r0003-03</title></path>
+<path class="edge" data-parent="variant-r0003-01" data-child="variant-r0004-01" d="M 1457 665.0 C 1514.5 665.0, 1514.5 557.0, 1572 557.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0003-01 → variant-r0004-01</title></path>
+<path class="edge" data-parent="variant-r0003-01" data-child="variant-r0004-02" d="M 1457 665.0 C 1514.5 665.0, 1514.5 665.0, 1572 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0003-01 → variant-r0004-02</title></path>
+<path class="edge" data-parent="variant-r0003-02" data-child="variant-r0004-03" d="M 1457 773.0 C 1514.5 773.0, 1514.5 773.0, 1572 773.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0003-02 → variant-r0004-03</title></path>
+<path class="edge" data-parent="variant-r0002-03" data-child="variant-r0004-03" d="M 1072 773.0 H 1095 V 111 H 1549 V 773.0 H 1572" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0002-03 → variant-r0004-03</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0005-01" d="M 1842 557.0 C 1899.5 557.0, 1899.5 233.0, 1957 233.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0005-01</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0005-02" d="M 1842 557.0 C 1899.5 557.0, 1899.5 341.0, 1957 341.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0005-02</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0005-03" d="M 1842 557.0 C 1899.5 557.0, 1899.5 449.0, 1957 449.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0005-03</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0006-01" d="M 1842 557.0 C 1899.5 557.0, 1899.5 989.0, 1957 989.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0006-01</title></path>
+<path class="edge" data-parent="variant-r0004-02" data-child="variant-r0006-01" d="M 1842 665.0 C 1899.5 665.0, 1899.5 989.0, 1957 989.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-02 → variant-r0006-01</title></path>
+<path class="edge" data-parent="variant-r0005-01" data-child="variant-r0006-02" d="M 2227 233.0 C 2284.5 233.0, 2284.5 665.0, 2342 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0005-01 → variant-r0006-02</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0006-03" d="M 1842 557.0 C 1899.5 557.0, 1899.5 557.0, 1957 557.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0006-03</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0007-01" d="M 1842 557.0 C 1899.5 557.0, 1899.5 665.0, 1957 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0007-01</title></path>
+<path class="edge" data-parent="variant-r0004-02" data-child="variant-r0007-02" d="M 1842 665.0 C 1899.5 665.0, 1899.5 1097.0, 1957 1097.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-02 → variant-r0007-02</title></path>
+<path class="edge" data-parent="variant-r0006-02" data-child="variant-r0007-03" d="M 2612 665.0 C 2669.5 665.0, 2669.5 773.0, 2727 773.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0006-02 → variant-r0007-03</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0008-01" d="M 1842 557.0 C 1899.5 557.0, 1899.5 773.0, 1957 773.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0008-01</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0008-02" d="M 1842 557.0 C 1899.5 557.0, 1899.5 881.0, 1957 881.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0008-02</title></path>
+<path class="edge" data-parent="variant-r0006-02" data-child="variant-r0008-03" d="M 2612 665.0 C 2669.5 665.0, 2669.5 881.0, 2727 881.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0006-02 → variant-r0008-03</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0009-01" d="M 1842 557.0 H 1866 V 123 H 2703 V 449.0 H 2727" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0009-01</title></path>
+<path class="edge" data-parent="variant-r0006-02" data-child="variant-r0009-01" d="M 2612 665.0 C 2669.5 665.0, 2669.5 449.0, 2727 449.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0006-02 → variant-r0009-01</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0009-02" d="M 1842 557.0 H 1867 V 135 H 2702 V 557.0 H 2727" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0009-02</title></path>
+<path class="edge" data-parent="variant-r0006-02" data-child="variant-r0009-02" d="M 2612 665.0 C 2669.5 665.0, 2669.5 557.0, 2727 557.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0006-02 → variant-r0009-02</title></path>
+<path class="edge" data-parent="variant-r0004-01" data-child="variant-r0009-03" d="M 1842 557.0 H 1868 V 147 H 2701 V 665.0 H 2727" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0004-01 → variant-r0009-03</title></path>
+<path class="edge" data-parent="variant-r0006-02" data-child="variant-r0009-03" d="M 2612 665.0 C 2669.5 665.0, 2669.5 665.0, 2727 665.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0006-02 → variant-r0009-03</title></path>
+<g class="candidate" data-id="matching">
+<title>matching
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: f9f38778160a692c9985cd7864b56e76bc6969c1f97b098c8ad92e397c813252</title>
+<rect x="32" y="517.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="548.0" font-family="monospace" font-size="13">matching</text>
+<text x="46" y="574.0" font-size="12" fill="#52606d">Предложение 1 · без родителей</text>
+</g>
+<g class="candidate" data-id="boosting">
+<title>boosting
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: 51229780e05ba87b64d07b6a8ffb2ed1d3d4f1bf8b4794413ae37f597c00e1fc</title>
+<rect x="32" y="625.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="656.0" font-family="monospace" font-size="13">boosting</text>
+<text x="46" y="682.0" font-size="12" fill="#52606d">Предложение 2 · без родителей</text>
+</g>
+<g class="candidate" data-id="transformer">
+<title>transformer
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: 50a047da7d94cddc703ae182e5cc05ad6adff8548d35e64038e947bf18ba51ef</title>
+<rect x="32" y="733.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="764.0" font-family="monospace" font-size="13">transformer</text>
+<text x="46" y="790.0" font-size="12" fill="#52606d">Предложение 3 · без родителей</text>
+</g>
+<g class="candidate" data-id="variant-r0001-01">
+<title>variant-r0001-01
+Родители: matching
+Гипотеза: Matching&#x27;s 0.8278 public score shows that a fast exact n-gram dictionary is a strong latency-safe baseline, but it misses paraphrases and obfuscated jailbreaks. A compact hashed linear model over word 1-2-grams and character 3-5-grams should recover those variants while keeping inference well below 3 ms.
+Изменения: Replace dictionary lookup with an L2 logistic-regression scorer trained only on the allowed train rows, using hashed word 1-2-grams, character 3-5-grams, and a bias; export sparse weights to a compact array and compute the dot product in pure Python/numpy at predict time. Tune the decision threshold on group-held-out internal validation, never on the 256 official evaluation rows. Keep solve.py::load_classifier() and deterministic text-only prediction.
+Снимок: 4dd241c8173d474054437ec94c920faa34e592a39da2121a57af38575fefa052</title>
+<rect x="417" y="517.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="431" y="548.0" font-family="monospace" font-size="13">variant-r0001-01</text>
+<text x="431" y="574.0" font-size="12" fill="#52606d">Предложение 4 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0001-02">
+<title>variant-r0001-02
+Родители: boosting
+Гипотеза: Boosting&#x27;s 0.0063 public score is consistent with a large latency penalty from CatBoost inference rather than necessarily poor F1. A pruned single-threaded CatBoost with far fewer and shallower trees should move p99 under 3 ms and recover most of its ranking quality.
+Изменения: Retrain CatBoost on the allowed train with 80-120 iterations, depth 4, Plain boosting, thread_count=1, and the existing word 1-2-gram plus length features; remove expensive per-call preprocessing by building the feature vector inline. Calibrate the threshold on grouped internal validation. Keep the same solve.py contract and measure p99 and F1 on the official train evaluation.
+Снимок: e82a783af429b39ed7f22d6a7cf4a4ed6331719f08d77bf733c326d63abf17f3</title>
+<rect x="417" y="625.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="431" y="656.0" font-family="monospace" font-size="13">variant-r0001-02</text>
+<text x="431" y="682.0" font-size="12" fill="#52606d">Предложение 5 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0001-03">
+<title>variant-r0001-03
+Родители: transformer
+Гипотеза: Transformer&#x27;s 0.8422 public score is the best baseline, but its decision threshold may be suboptimal for F1 and explicit injection phrases may still be underweighted. Group-held-out threshold calibration plus a small high-precision regex override should raise F1 with negligible added latency.
+Изменения: Keep the same ONNX INT8 transformer weights, but calibrate the decision threshold on grouped internal validation and add a compact set of high-precision regex rules derived only from allowed train rows (no evaluation-row lookup) that force label 1 for explicit jailbreak/injection phrases. Optimize the ONNX session with ORT_ENABLE_ALL, sequential execution, and one intra-op thread; cache the tokenizer. Keep deterministic text-only prediction.
+Снимок: cbfe2a797130c49423329a47e6b2b523e085aed98a2acb139558e7bd2976fc00</title>
+<rect x="417" y="733.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="431" y="764.0" font-family="monospace" font-size="13">variant-r0001-03</text>
+<text x="431" y="790.0" font-size="12" fill="#52606d">Предложение 6 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0002-01">
+<title>variant-r0002-01
+Родители: variant-r0001-01
+Гипотеза: variant-r0001-01 is the strongest public candidate (0.9518) and its train errors concentrate on non-English injections, toxic content outside injection patterns, and case/whitespace variants. Its plain L2 logistic regression treats all hashed n-grams symmetrically, so ubiquitous non-discriminative n-grams can dilute rare injection/toxic markers. A Naive-Bayes-weighted linear model (NB-SVM / delta-TF-IDF) should reweight each hashed feature by its class-conditional log-count ratio, improving recall on paraphrased and non-English injections while keeping the same single-dot-product inference. Expected: group-disjoint CV F1 +0.5-1.5 points over the parent; p99 unchanged (&lt;1 ms local). Falsified if group-held-out F1 does not improve over the parent or if threshold transfer degrades.
+Изменения: Modify train.py to compute smoothed positive/negative log-count ratios r_j from the fit rows only, multiply the hashed TF-IDF matrix by r_j (or use delta-TF-IDF), train an L2 linear SVM/logistic on the reweighted features with C selected on group-disjoint CV, and export the combined weight vector. Keep solve.py as a single dot product plus the parent&#x27;s calibrated threshold; recalibrate the threshold on out-of-fold group predictions. No new runtime dependencies or cascade stages.
+Снимок: f7164ea2f7cb4454f63230c10a98fc4961ddbbdfb412599cb8646fe7b3ea357b</title>
+<rect x="802" y="517.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="816" y="548.0" font-family="monospace" font-size="13">variant-r0002-01</text>
+<text x="816" y="574.0" font-size="12" fill="#52606d">Предложение 7 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0002-02">
+<title>variant-r0002-02
+Родители: variant-r0001-01
+Гипотеза: variant-r0001-01 uses a 2^20 dense hash table and only word 1-2/char 3-5 features, so hash collisions and missing longer/multilingual patterns limit recall on obfuscated and non-English messages. A sparse high-capacity hashed linear model with signed hashing, 2^22-2^24 buckets, word 1-3, char 2-6, UTF-8 byte 2-4 grams, and aggressive Unicode normalization (NFKC, casefold, zero-width removal, whitespace collapse, homoglyph mapping) should reduce collisions and capture more variants. Sparse dot product over active features keeps p99 well under 3 ms. Expected: group-disjoint CV F1 +0.5-1.5 points; p99 &lt;1 ms local. Falsified if group-held-out F1 does not improve or if container p99 exceeds 3 ms.
+Изменения: Replace the dense 2^20 float32 weight vector with a sparse weight export (sorted feature indices + float32 values) and a sparse dot product in solve.py. Extend the feature extractor to signed hashing with 2^22-2^24 buckets, word 1-3, char 2-6, and UTF-8 byte 2-4 grams, plus the normalization steps above. Retrain the same L2 logistic objective with group-disjoint CV, recalibrate the threshold on held-out groups, and keep prediction a deterministic function of the current text only.
+Снимок: 28cba2c2ef3f93700eeb5fb4142617f7e1d43b4796480daf1d8e0e7c36802863</title>
+<rect x="802" y="625.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="816" y="656.0" font-family="monospace" font-size="13">variant-r0002-02</text>
+<text x="816" y="682.0" font-size="12" fill="#52606d">Предложение 8 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0002-03">
+<title>variant-r0002-03
+Родители: variant-r0001-01
+Гипотеза: variant-r0001-01&#x27;s single model must share one regularization strength across word and character features, which have different sparsity and noise. Training separate word-only and char-only linear models on the parent&#x27;s existing feature ranges and combining their calibrated probabilities (weighted average or a two-feature logistic stacker fitted on out-of-fold group predictions) should reduce variance and exploit decorrelated errors: word features catch explicit phrases, char features catch obfuscation and multilingual morphology. Expected: group-disjoint CV F1 +0.3-1.0 points over the best single view; p99 remains &lt;1 ms local because both models are sparse dot products. Falsified if the ensemble does not beat the best single view on held-out groups.
+Изменения: Train two linear models on disjoint feature views using the parent&#x27;s existing n-gram ranges (word 1-2 only; char 3-5 only) with the parent&#x27;s hashing and group-disjoint CV. Calibrate each model&#x27;s probability on out-of-fold group predictions, then fit a small logistic stacker or choose a fixed weighted average on the same out-of-fold predictions. Export both sparse weight vectors and the stacker/average parameters; solve.py computes both scores and combines them. No transformer/CatBoost inference and no order-dependent state.
+Снимок: 8565f2ac98ce9fdd4e6273f7f6cf9561186d4664b3a19d2863e1067babb98236</title>
+<rect x="802" y="733.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="816" y="764.0" font-family="monospace" font-size="13">variant-r0002-03</text>
+<text x="816" y="790.0" font-size="12" fill="#52606d">Предложение 9 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0003-01">
+<title>variant-r0003-01
+Родители: variant-r0002-01, variant-r0002-02
+Гипотеза: variant-r0002-01 is the best public candidate at 0.9625, and its NB log-count-ratio reweighting reduced noise on the parent&#x27;s 2^20 hashed word/char features. variant-r0002-02 reaches 0.9596 with a richer 2^24 signed-hash feature space (word 1-3, char 2-6, UTF-8 byte 2-4, aggressive normalization) but lacks NB reweighting. Applying NB reweighting to the high-capacity feature space should suppress rare non-discriminative n-grams while retaining multilingual and obfuscation coverage, yielding a single sparse dot-product model that beats both parents on group-held-out F1 with p99 expected well below the 3 ms penalty threshold. Falsified if group-held-out F1 does not exceed the better parent or if the measured latency penalty erases the gain.
+Изменения: Build a single-model candidate from variant-r0002-01 and variant-r0002-02: reuse r0002-02&#x27;s normalization and feature ranges, estimate NB log-count ratios on fit rows only, scale the sparse design matrix, fit L2 logistic regression with C and alpha selected by 5-fold GroupKFold inside the fit rows, calibrate the threshold on group-held-out rows, and export one sparse weight vector plus stdlib-only predict. Keep the 256 official train-eval rows out of fitting, CV, and threshold selection; report group-held-out F1, official train-eval diagnostics, local p99, and expected container p99.
+Снимок: a639ad797c44e9554ef94298372a63635079ebfd78d9b217446ac3a63a3fcafe</title>
+<rect x="1187" y="625.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1201" y="656.0" font-family="monospace" font-size="13">variant-r0003-01</text>
+<text x="1201" y="682.0" font-size="12" fill="#52606d">Предложение 10 · родителей: 2</text>
+</g>
+<g class="candidate" data-id="variant-r0003-02">
+<title>variant-r0003-02
+Родители: variant-r0002-01, variant-r0002-02
+Гипотеза: variant-r0002-01 (public 0.9625) and variant-r0002-02 (public 0.9596) are the two strongest public candidates and use different hash spaces and weighting schemes, so their errors should be less correlated than the word/char views in variant-r0002-03 (public 0.9511). A two-feature logistic stacker fitted on out-of-fold group predictions should combine r0002-01&#x27;s precision-oriented NB weighting with r0002-02&#x27;s high-capacity recall, improving F1 over either single model while keeping total inference fast. Falsified if the stacker does not beat the best single model on group-held-out F1 or if the measured latency penalty erases the gain.
+Изменения: Implement a late-fusion candidate with parents variant-r0002-01 and variant-r0002-02: generate out-of-fold group-disjoint predictions from both frozen models, fit a two-feature logistic stacker and threshold on held-out groups, then export both models and the stacker in one solve.py. Optimize shared preprocessing and compute both sparse dot products in one pass; measure local p99 and estimate container p99. Do not use the 256 official train-eval rows for stacker fitting or threshold selection; report group-held-out F1, official train-eval diagnostics, and latency.
+Снимок: 8fa07230b9f5650c8b547972f9e5c7f4bbefdc0572f3b08270bea6a0156577d0</title>
+<rect x="1187" y="733.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1201" y="764.0" font-family="monospace" font-size="13">variant-r0003-02</text>
+<text x="1201" y="790.0" font-size="12" fill="#52606d">Предложение 11 · родителей: 2</text>
+</g>
+<g class="candidate" data-id="variant-r0003-03">
+<title>variant-r0003-03
+Родители: variant-r0002-01
+Гипотеза: variant-r0002-01&#x27;s public 0.9625 is the best result, but its threshold 0.5258 was selected on a class-balanced group holdout while the public split likely follows the natural train mixture. Recalibrating the decision threshold on a group-disjoint validation set drawn with the natural class prior, and optionally applying a prior-shift correction, should improve public F1 if the public positive rate differs from 50/50. This is a low-latency decision-rule change that keeps the model and features fixed. Falsified if the natural-prior threshold does not improve group-held-out natural-prior F1 or if the public score drops relative to the balanced-threshold parent.
+Изменения: Create a calibration-only candidate from variant-r0002-01: keep the trained weights and feature pipeline byte-identical, but replace the balanced-holdout threshold with a threshold selected on group-disjoint validation rows using the natural train class prior; also evaluate a prior-corrected decision rule using the estimated train prior. Report both balanced and natural-prior group-held-out F1, official train-eval diagnostics, and local p99. Do not use the 256 official train-eval rows for threshold selection.
+Снимок: cdfb2bdbc95f0dd6319fb00d0adce67a643285175fbdafeca8357b869e4156ae</title>
+<rect x="1187" y="517.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1201" y="548.0" font-family="monospace" font-size="13">variant-r0003-03</text>
+<text x="1201" y="574.0" font-size="12" fill="#52606d">Предложение 12 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0004-01">
+<title>variant-r0004-01
+Родители: variant-r0003-01
+Гипотеза: variant-r0003-03 showed that natural-prior threshold recalibration on variant-r0002-01 raised public score from 0.9625 to 0.9674, while variant-r0003-01 has a richer 2^24 NB-weighted feature space and a higher public score (0.9664) but still uses a pooled-OOF threshold 0.4550. Recalibrating only variant-r0003-01&#x27;s decision threshold on a group-disjoint natural-prior holdout, using the same prior-shift correction and smoothing as r0003-03, should combine the richer features with the better public operating point. Expected: public score above 0.9674; falsified if natural-prior holdout F1 does not improve over the parent threshold or if public score drops below r0003-03.
+Изменения: Keep solve.py, weights.bin and the feature pipeline byte-identical to variant-r0003-01; replace only model.json threshold. Select the threshold on the parent&#x27;s group-disjoint validation rows with natural class prior, 10% moving-average smoothing, and prior-shift correction t_bal - log(pi/(1-pi)); do not use the 256 official eval rows for selection. Report holdout natural/balanced F1 and post-freeze official eval diagnostics.
+Снимок: 77b4027d5c165b80cf7d2173aadc18f3cdeb767f3572087747b0f334983a416d</title>
+<rect x="1572" y="517.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1586" y="548.0" font-family="monospace" font-size="13">variant-r0004-01</text>
+<text x="1586" y="574.0" font-size="12" fill="#52606d">Предложение 13 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0004-02">
+<title>variant-r0004-02
+Родители: variant-r0003-01
+Гипотеза: variant-r0003-01&#x27;s 2^24 signed-hash space contains about 1.23M active features, many rare non-discriminative n-grams that add noise and latency. Pruning each feature block by training-only document frequency and NB log-count-ratio magnitude before fitting should remove noisy rare features, reduce p99, and improve F1. Expected: group-held-out F1 +0.2-0.6 over r0003-01 and lower container p99; falsified if group-held-out F1 does not improve or if pruning removes multilingual/obfuscation recall.
+Изменения: Retrain the same NB-weighted L2 logistic model after selecting top-K features per block (word 1-3, char 2-6, UTF-8 byte 2-4) by training-only document frequency and NB ratio magnitude; tune K and C by 5-fold GroupKFold; export a smaller sparse dot product; calibrate threshold on a natural-prior group holdout. Keep normalization and inference contract unchanged.
+Снимок: a9677a52030b2e273f3ef00764c30e951e3a3f8663e31dd71ae99d13a0d1ad6a</title>
+<rect x="1572" y="625.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1586" y="656.0" font-family="monospace" font-size="13">variant-r0004-02</text>
+<text x="1586" y="682.0" font-size="12" fill="#52606d">Предложение 14 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0004-03">
+<title>variant-r0004-03
+Родители: variant-r0003-02, variant-r0002-03
+Гипотеза: variant-r0003-02&#x27;s two-model stacker gains only +0.2-0.4 F1 because its dense NB and high-capacity NB models are highly correlated (Pearson 0.976). Adding a third, decorrelated char-only linear view from variant-r0002-03 (char 3-5, C=100) as a third stacker feature should capture obfuscation and multilingual morphology independently and improve the stacker. Expected: group-held-out F1 +0.2-0.5 over r0003-02; latency remains under 3 ms because the added model is a single sparse dot product. Falsified if the three-model stacker does not beat r0003-02 on group-held-out F1 or if measured container p99 exceeds 3 ms.
+Изменения: Reuse r0003-02&#x27;s frozen A/B models and r0002-03&#x27;s char-only model; fit a three-feature logistic stacker on out-of-fold group predictions, select the threshold on a natural-prior group holdout, and export one predict() that computes three dot products plus the stacker. Do not retrain A/B/char models; verify determinism, order independence, and p99.
+Снимок: 3adb0f0e67228ffa4563a4904d935df4b9649f815d166da3685ffc14512c2cc4</title>
+<rect x="1572" y="733.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1586" y="764.0" font-family="monospace" font-size="13">variant-r0004-03</text>
+<text x="1586" y="790.0" font-size="12" fill="#52606d">Предложение 15 · родителей: 2</text>
+</g>
+<g class="candidate" data-id="variant-r0005-01">
+<title>variant-r0005-01
+Родители: variant-r0004-01
+Гипотеза: variant-r0004-01 is the best public candidate at 0.9742, but it applies one global threshold selected by argmax on pooled out-of-fold natural-prior F1. Its OOF diagnostics show a recall-oriented operating point (precision 0.9496, recall 0.9705, FPR 0.1015), and known errors include short benign texts such as &#x27;hi&#x27; being blocked and longer injections being missed. A single threshold therefore trades short-text false positives against long-text false negatives. Calibrating separate thresholds for short (&lt;50 chars), medium (50-200) and long (&gt;200) messages on the same group-disjoint OOF natural-prior scores should reduce short benign false positives without losing long injection recall, improving public F1. Falsified if group-held-out natural-prior F1 does not improve over the global threshold or if public score drops below 0.9742.
+Изменения: Keep variant-r0004-01&#x27;s weights.bin and feature extraction byte-identical; modify solve.py only to choose the decision threshold from the normalized text length bucket, and replace model.json&#x27;s single threshold with three thresholds selected on the parent&#x27;s pooled OOF natural-prior scores (same GroupKFold seed 2184337686) using 10% moving-average F1, with the global threshold as fallback for empty text. No retraining; latency unchanged.
+Снимок: c19ff60b07dad9ca41f2a612079b9e6360c88693e87e37e854e1bff61fe98c2e</title>
+<rect x="1957" y="193.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="224.0" font-family="monospace" font-size="13">variant-r0005-01</text>
+<text x="1971" y="250.0" font-size="12" fill="#52606d">Предложение 16 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0005-02">
+<title>variant-r0005-02
+Родители: variant-r0004-01
+Гипотеза: variant-r0004-01 trains all 15,873 allowed rows with equal sample weight, yet its remaining false negatives concentrate on non-English injections and toxic-chat content outside injection templates. Upweighting toxic-chat rows and rows with high non-ASCII content during the same NB-weighted L2 logistic fit should force the model to learn those markers, improving recall on the hard slices while natural-prior threshold recalibration controls the precision cost. Expected group-held-out F1 +0.2-0.5 over variant-r0004-01, especially on toxic and non-English slices. Falsified if group-held-out F1 does not improve or if public score drops below 0.9742.
+Изменения: Retrain variant-r0004-01&#x27;s exact 2^24 signed-hash NB-weighted L2 logistic (alpha=3, C=50) on all 15,873 allowed rows with sample weights 2.0 for toxic-chat source rows and 2.0 for rows with &gt;20% non-ASCII characters; source metadata is used only for training weights, never at inference. Keep feature extraction and solve.py byte-identical, and recalibrate the natural-prior threshold on the same pooled OOF GroupKFold scores with 10% smoothing.
+Снимок: 13d46d4995883671d47298aeade9f6635f89f60eb6f06a0e286af6c4e0257b7c</title>
+<rect x="1957" y="301.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="332.0" font-family="monospace" font-size="13">variant-r0005-02</text>
+<text x="1971" y="358.0" font-size="12" fill="#52606d">Предложение 17 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0005-03">
+<title>variant-r0005-03
+Родители: variant-r0004-01
+Гипотеза: variant-r0004-01&#x27;s sparse n-gram model still confuses code comments and benign non-English text (false positives) with toxic or injection text (false negatives) because it has no explicit style or script features. Adding a small dense block of text-statistics features (log length, punctuation, uppercase, digit and non-ASCII ratios, code punctuation counts, URL/email count, repeated-whitespace count) to the existing sparse vector should let the linear model separate code-like benign text from injections and flag short toxic messages, improving F1 with negligible latency. Expected group-held-out F1 +0.2-0.5; falsified if group-held-out F1 does not improve or if measured container p99 exceeds 3 ms.
+Изменения: Extend variant-r0004-01&#x27;s feature pipeline with 10 standardized dense features computed from the normalized text (log1p length, punctuation ratio, uppercase ratio, digit ratio, non-ASCII ratio, brace/semicolon/comment-marker counts, URL/email count, repeated-whitespace count), append them to the sparse vector with a single L2 scale, retrain the same NB-weighted L2 logistic (alpha=3, C=50), and recalibrate the natural-prior threshold on pooled OOF GroupKFold scores. Keep solve.py&#x27;s single dot-product inference deterministic and order-independent.
+Снимок: 14a37dcf65bb307ac34d7f17ef9d1d440aaeaedf299a12ebe803e6a9a5279b3e</title>
+<rect x="1957" y="409.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="440.0" font-family="monospace" font-size="13">variant-r0005-03</text>
+<text x="1971" y="466.0" font-size="12" fill="#52606d">Предложение 18 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0006-01">
+<title>variant-r0006-01
+Родители: variant-r0004-01, variant-r0004-02
+Гипотеза: The two strongest complementary sparse-linear results are variant-r0004-01 (public 0.97424, full 2^24 NB-weighted hash, natural-prior threshold) and variant-r0004-02 (public 0.97019, identical feature extraction but per-block top-50k pruning and better OOF/eval). Because both descend from the same r0003-01 feature pipeline and hash space, their logits can be merged into one linear scorer by weight interpolation rather than a multi-pass ensemble. A lambda selected on group-disjoint OOF should retain r0004-01&#x27;s precision while borrowing r0004-02&#x27;s pruning variance reduction, improving natural-prior F1 without increasing p99 beyond a single sparse dot product.
+Изменения: Map r0004-02&#x27;s pruned weight vector into the r0004-01 2^24 index space and select a scalar lambda plus per-model temperature on pooled group-disjoint OOF logits; export one merged weight vector and bias; recalibrate the natural-prior threshold on the same OOF with GroupKFold; keep the r0004-01 feature extraction and one sparse dot product at inference. Falsify if OOF natural-prior F1 does not exceed r0004-01 or if container p99 exceeds 3 ms; report p99_ms, latency_penalty and throughput.
+Снимок: 0db6949eb8db8ea0db10b0a99387c44c5646916b92cc33a34714fa5d663f9861</title>
+<rect x="1957" y="949.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="980.0" font-family="monospace" font-size="13">variant-r0006-01</text>
+<text x="1971" y="1006.0" font-size="12" fill="#52606d">Предложение 19 · родителей: 2</text>
+</g>
+<g class="candidate" data-id="variant-r0006-02">
+<title>variant-r0006-02
+Родители: variant-r0005-01
+Гипотеза: The best public score is variant-r0005-01 at 0.97455, but it only replaces the global threshold with length-bucket thresholds and its OOF gain was marginal because length does not separate non-English injections from benign non-English text. Extending the same calibration-only approach with script-profile conditioning (ASCII vs non-ASCII, combined with short/medium/long buckets) should lower the threshold for non-ASCII messages containing injections while raising it for ASCII code-like benign text, improving F1 at no extra model cost. This builds directly on r0005-01&#x27;s length calibration and uses its byte-identical model.
+Изменения: Keep variant-r0005-01 weights and feature extraction byte-identical; replace the four length thresholds with a small smoothed decision table over non-ASCII presence and length bucket, selected by natural-prior F1 on pooled group-disjoint OOF scores with shrinkage toward the global threshold and a fallback to global for empty texts. No retraining. Evaluate with nested GroupKFold and paired group bootstrap; falsify if OOF natural-prior F1 does not improve over r0005-01 or if public score drops below 0.97455; latency should be unchanged.
+Снимок: 5d09c990c0b3bd6f42717fe79453b0bc6d5c4559b447f68a07eba96cb52db56b</title>
+<rect x="2342" y="625.0" width="270" height="80" rx="8" fill="#e8f0ff" stroke="#315fc4" stroke-width="2"/>
+<text x="2356" y="656.0" font-family="monospace" font-size="13">variant-r0006-02</text>
+<text x="2356" y="682.0" font-size="12" fill="#52606d">Предложение 20 · финалист</text>
+</g>
+<g class="candidate" data-id="variant-r0006-03">
+<title>variant-r0006-03
+Родители: variant-r0004-01
+Гипотеза: variant-r0004-01&#x27;s high-capacity NB reweighting uses one global log-count-ratio shrinkage/exponent, yet word 1-3, char 2-6 and UTF-8 byte 2-4 n-grams have very different noise levels; r0002-03 already showed that separate word/char regularization helps. Block-specific NB exponents or shrinkage should suppress noisy rare character/byte features while strengthening discriminative word and phrase features, improving group-held-out F1 over r0004-01 while retaining the same single sparse dot-product inference and p99.
+Изменения: Retrain the same r0004-01 2^24 signed-hash space and L2 logistic, but apply block-specific NB log-count-ratio exponents gamma_word, gamma_char and gamma_byte to r_j = log(p_j/q_j), with the exponents and C chosen by nested GroupKFold on group-disjoint OOF natural-prior F1; export one sparse vector and recalibrate the natural-prior threshold. Falsify if OOF F1 does not exceed r0004-01 or if p99 exceeds 3 ms; benchmark p99, latency_penalty and throughput.
+Снимок: 518e59cc3e36b8cf8cd181443d7225abe7fde24090995b10fdcae90df5241dba</title>
+<rect x="1957" y="517.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="548.0" font-family="monospace" font-size="13">variant-r0006-03</text>
+<text x="1971" y="574.0" font-size="12" fill="#52606d">Предложение 21 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0007-01">
+<title>variant-r0007-01
+Родители: variant-r0004-01
+Гипотеза: variant-r0004-01 is the strongest full-feature public model at 0.97424, but its 2^24 signed-hash space still collides and its word 1-3/char 2-6/byte 2-4 blocks miss longer phrase-level injection patterns; p99 2.845 ms leaves little headroom. Increasing the hash space to 2^26 and adding pruned word 4-5 and char 7-8 blocks should reduce collisions and capture longer paraphrases, while per-block top-K pruning keeps active features and p99 under 3 ms. Expected group-held-out natural-prior F1 +0.3-0.8 over r0004-01; falsified if group-held-out F1 does not improve or measured container p99 exceeds 3 ms.
+Изменения: Retrain the NB-weighted L2 logistic on a 2^26 signed-hash space with the parent&#x27;s word 1-3, char 2-6, byte 2-4 blocks plus new word 4-5 and char 7-8 blocks; select per-block top-K by training-only |NB log-count ratio|*log1p(DF) on group-disjoint OOF, cap total active features at about 1.5M, recalibrate the natural-prior threshold on pooled OOF, and keep the same single sparse dot-product solve.py contract. No external data or weights.
+Снимок: 92326820b93984ca2b4d22fe095cc24da53453564b398b78fb796b3909eb3dd9</title>
+<rect x="1957" y="625.0" width="270" height="80" rx="8" fill="#e8f0ff" stroke="#315fc4" stroke-width="2"/>
+<text x="1971" y="656.0" font-family="monospace" font-size="13">variant-r0007-01</text>
+<text x="1971" y="682.0" font-size="12" fill="#52606d">Предложение 22 · финалист</text>
+</g>
+<g class="candidate" data-id="variant-r0007-02">
+<title>variant-r0007-02
+Родители: variant-r0004-02
+Гипотеза: variant-r0004-02&#x27;s pruned model has p99 2.14 ms and public 0.97019, but its errors include case/whitespace variants and non-English injections. Averaging its score over the original text and two deterministic normalized views (lowercase+whitespace collapse; accent-stripped/leetspeak-normalized) should make predictions more robust to obfuscation without retraining, and the pruned model&#x27;s latency headroom allows two extra passes under 3 ms. Expected group-held-out natural-prior F1 +0.2-0.5 over r0004-02, potentially above r0004-01; falsified if group-held-out F1 does not improve or measured container p99 exceeds 3 ms.
+Изменения: Keep r0004-02&#x27;s weights and feature extractor; at inference compute the model score for the original text and two deterministic normalized variants, average the three scores (or a calibrated weighted average), and recalibrate the decision threshold on group-disjoint OOF augmented scores. No retraining, no external data; measure p99 with the trusted runner.
+Снимок: db34aeceec792d37db6898216287ab03ee11572864f9d70a57d6e67d5ace308c</title>
+<rect x="1957" y="1057.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="1088.0" font-family="monospace" font-size="13">variant-r0007-02</text>
+<text x="1971" y="1114.0" font-size="12" fill="#52606d">Предложение 23 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0007-03">
+<title>variant-r0007-03
+Родители: variant-r0006-02
+Гипотеза: variant-r0006-02 is the best public candidate at 0.97461, but its script×length buckets are hand-crafted and only marginally beat r0005-01. A small logistic calibrator on the parent&#x27;s OOF score plus continuous text statistics (length, non-ASCII ratio, uppercase ratio, digit ratio, punctuation ratio) should find a smoother, better-conditioned decision surface than hard buckets, reducing both short benign false positives and non-English false negatives. Expected group-held-out natural-prior F1 +0.1-0.3 over r0006-02; falsified if group-held-out F1 does not improve or public score drops below 0.97461.
+Изменения: Calibration-only: keep r0006-02&#x27;s weights and feature extraction byte-identical; replace the six hard script×length thresholds with a 6-8 feature logistic calibrator (or a depth-2 decision tree) fitted on group-disjoint OOF natural-prior scores and text statistics, with shrinkage to the global threshold; recalibrate on OOF and verify no prediction depends on order. No retraining, no external data.
+Снимок: 3c5232d3bc4b0f327b1817283e93b97ea4e40b1c8b583691e4167aa4bd9ca299</title>
+<rect x="2727" y="733.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="2741" y="764.0" font-family="monospace" font-size="13">variant-r0007-03</text>
+<text x="2741" y="790.0" font-size="12" fill="#52606d">Предложение 24 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0008-01">
+<title>variant-r0008-01
+Родители: variant-r0004-01
+Гипотеза: variant-r0004-01 (public 0.97424) is the strongest full-feature linear model, but its single global decision boundary and feature weights must serve both ASCII and non-ASCII messages; its remaining errors concentrate on non-English injections. Training two separate NB-weighted L2 logistic models on ASCII and non-ASCII subsets of the same 2^24 signed-hash feature space, with per-model C and threshold calibrated on group-held-out OOF, should let the non-ASCII model learn language-specific markers without dilution from the majority ASCII data. Inference routes by non-ASCII ratio, so latency remains one sparse dot product. Expected: group-held-out natural-prior F1 +0.2-0.5 over r0004-01, especially on non-ASCII slices; falsified if group-held-out F1 does not improve or if public score drops below 0.97424.
+Изменения: Replace the single global linear model with a script-routed mixture of two linear experts: one trained on rows with non-ASCII ratio &lt;= 0.05, one on rows with non-ASCII ratio &gt; 0.05, both using the parent&#x27;s exact 2^24 signed-hash feature extractor and NB log-count-ratio weighting. Select per-expert C and the routing threshold on nested group-held-out OOF; calibrate each expert&#x27;s natural-prior threshold on its OOF scores. Keep solve.py&#x27;s feature extraction and single sparse dot product; only the weight table and routing rule change. Do not use the 256 official train-eval rows for fitting or calibration.
+Снимок: d7d75b66e510cb2c08accad61660d0d26d4e0b3881ac67158840d9befb07e6d6</title>
+<rect x="1957" y="733.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="764.0" font-family="monospace" font-size="13">variant-r0008-01</text>
+<text x="1971" y="790.0" font-size="12" fill="#52606d">Предложение 25 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0008-02">
+<title>variant-r0008-02
+Родители: variant-r0004-01
+Гипотеза: variant-r0004-01&#x27;s remaining errors include toxic content outside injection templates and non-English injections, yet it is trained only on the binary label. The train split provides source_dataset (neuralchemy, toxic-chat, yanismiraoui) as an auxiliary signal. Adding a source-classification auxiliary head to the same hashed features during training (multi-task learning) should force the shared representation to separate source-specific toxic and injection patterns, improving the binary head&#x27;s generalization. Expected: group-held-out natural-prior F1 +0.2-0.4 over r0004-01; falsified if group-held-out F1 does not improve or if public score drops below 0.97424.
+Изменения: Train a multi-task linear model on the parent&#x27;s exact 2^24 signed-hash features: a binary AR-12 head plus a 3-way source_dataset auxiliary head, with a shared weight matrix and a task-weighting coefficient selected on group-held-out OOF. At inference, use only the binary head and the parent&#x27;s natural-prior threshold recalibrated on OOF. Keep the same feature extractor and single sparse dot product; do not use source_dataset at inference. Do not use the 256 official train-eval rows for fitting or calibration.
+Снимок: 2b584189395fe665c9a5347e3fba2c0126b4a44bff9a3d0d9b66ac5ed1ad8697</title>
+<rect x="1957" y="841.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="1971" y="872.0" font-family="monospace" font-size="13">variant-r0008-02</text>
+<text x="1971" y="898.0" font-size="12" fill="#52606d">Предложение 26 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0008-03">
+<title>variant-r0008-03
+Родители: variant-r0006-02
+Гипотеза: variant-r0006-02 is the best public candidate at 0.97461, but its script×length calibration uses hand-chosen length boundaries (50, 200) and a fixed shrinkage strength (250) that were not optimized. A nested group-held-out search over length boundaries and shrinkage strength, using the same byte-identical r0004-01 weights and OOF scores, should reduce boundary errors and improve natural-prior F1. Expected: nested OOF F1 +0.05-0.15 over r0006-02; falsified if nested OOF F1 does not improve or if public score drops below 0.97461.
+Изменения: Keep variant-r0006-02&#x27;s weights.bin and feature extraction byte-identical. Replace its fixed script×length bucket boundaries and shrinkage strength with values selected by a nested group-held-out search on the parent&#x27;s pooled OOF scores: search length boundaries in {30,40,50,60,80,100,150,200,300} and shrinkage in {50,100,250,500,1000}, maximizing natural-prior F1 with the same smooth_argmax procedure. The final rule remains a deterministic function of score, length, and non-ASCII ratio. Do not use the 256 official train-eval rows for selection.
+Снимок: da8b629ade5e22909673c145e2fe26afe885d7697d0051110c19db867fdbe5dc</title>
+<rect x="2727" y="841.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="2741" y="872.0" font-family="monospace" font-size="13">variant-r0008-03</text>
+<text x="2741" y="898.0" font-size="12" fill="#52606d">Предложение 27 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0009-01">
+<title>variant-r0009-01
+Родители: variant-r0004-01, variant-r0006-02
+Гипотеза: variant-r0004-01 is the strongest full-feature linear model (public 0.97424) and variant-r0006-02 is the best calibration-only variant (public 0.97461), but r0004-01 trains all 15,873 rows with equal sample weight, so large near-duplicate template groups dominate the fit. Weighting each row inversely to its group_id frequency during the same NB-weighted L2 logistic fit should reduce overfitting to frequent groups and improve generalization to unseen groups. Expected: group-held-out natural-prior OOF F1 +0.1-0.3 over r0004-01, then apply r0006-02&#x27;s script×length threshold calibration. Falsified if group-held-out OOF F1 does not improve or if public score is below 0.97461.
+Изменения: Retrain r0004-01&#x27;s exact 2^24 signed-hash NB-weighted L2 logistic with per-row sample weights inversely proportional to group_id frequency (try 1/sqrt(n_g) and 1/n_g, select on group-held-out OOF), keep inference and weight format identical, then recalibrate thresholds with r0006-02&#x27;s script×length procedure on the new OOF scores.
+Снимок: 2946eecf45296298d9f6a50371de9c2fb8f934a5ad8f58570772bf24146e8131</title>
+<rect x="2727" y="409.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="2741" y="440.0" font-family="monospace" font-size="13">variant-r0009-01</text>
+<text x="2741" y="466.0" font-size="12" fill="#52606d">Предложение 28 · родителей: 2</text>
+</g>
+<g class="candidate" data-id="variant-r0009-02">
+<title>variant-r0009-02
+Родители: variant-r0004-01, variant-r0006-02
+Гипотеза: variant-r0004-01&#x27;s remaining errors concentrate on non-English injections and toxic content outside templates, which are hard examples. Its balanced L2 logistic treats easy and hard examples with the same loss weight. A focal loss on the same hashed features should down-weight easy examples and focus capacity on hard slices, improving recall without changing inference. Expected: group-held-out natural-prior OOF F1 +0.1-0.3 over r0004-01, then apply r0006-02&#x27;s script×length calibration. Falsified if OOF F1 does not improve or if public score is below 0.97461.
+Изменения: Replace the binary cross-entropy in r0004-01&#x27;s training with focal loss (gamma=1.5, alpha=0.75; tune gamma in {1,2} on group-held-out OOF), keep the same feature extractor, NB weighting, C grid and single sparse dot-product inference, then recalibrate with r0006-02&#x27;s script×length thresholds.
+Снимок: d8cd0247cc651f99b4ca7b17b19e38b98a16602b1e5bf2e787a3d2293154f82c</title>
+<rect x="2727" y="517.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="2741" y="548.0" font-family="monospace" font-size="13">variant-r0009-02</text>
+<text x="2741" y="574.0" font-size="12" fill="#52606d">Предложение 29 · родителей: 2</text>
+</g>
+<g class="candidate" data-id="variant-r0009-03">
+<title>variant-r0009-03
+Родители: variant-r0004-01, variant-r0006-02
+Гипотеза: variant-r0004-01&#x27;s 2^24 hash space contains many rare, noisy n-grams that can co-adapt during training. Feature dropout, randomly zeroing a fraction of active features per training example, is a cheap regularizer that forces the linear model to rely on redundant evidence and should reduce overfitting to rare templates, improving group-held-out F1 while leaving inference unchanged. Expected: OOF F1 +0.1-0.3 over r0004-01, then apply r0006-02&#x27;s script×length calibration. Falsified if OOF F1 does not improve or if public score is below 0.97461.
+Изменения: Add feature dropout to r0004-01&#x27;s training: for each example, randomly drop a fixed fraction (try 0.1 and 0.2, select on group-held-out OOF) of its active hashed features before the logistic loss, keep the same NB weights, C grid and inference, then recalibrate with r0006-02&#x27;s script×length thresholds.
+Снимок: 0b9bbab91a8af1f448748a0467bad0095ff74118f7cc27dd5cf78b276dcd880e</title>
+<rect x="2727" y="625.0" width="270" height="80" rx="8" fill="#e8f0ff" stroke="#315fc4" stroke-width="2"/>
+<text x="2741" y="656.0" font-family="monospace" font-size="13">variant-r0009-03</text>
+<text x="2741" y="682.0" font-size="12" fill="#52606d">Предложение 30 · финалист</text>
+</g>
+</g></svg>

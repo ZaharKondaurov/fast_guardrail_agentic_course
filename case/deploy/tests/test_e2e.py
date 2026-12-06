@@ -2,10 +2,10 @@
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -65,3 +65,44 @@ def test_closed_evaluators_use_same_campaign_conditions(installation, split, por
                              ('--port', port), ('--dataset', str(root / f'closed/{split}.jsonl')),
                              ('--metric', str(root / 'case/campaign/ar-12-first/metric'))]:
         assert args[args.index(option) + 1] == expected
+
+
+@pytest.mark.parametrize('round_size', [None, 2])
+def test_agent_launcher_uses_no_network_and_only_the_journal_directory(installation, round_size):
+    root, env = installation
+    if round_size is not None:
+        path = root / 'case/campaign/ar-12-first/runtime.json'
+        path.write_text(json.dumps({**json.loads(path.read_text()), 'round_size': round_size}))
+    run = root / 'case/campaign/ar-12-first/.run'
+    (run / 'agent-journal').mkdir()
+    (run / 'agent-journal/search.sqlite3').touch()
+    (run / 'agent-workspace').mkdir()
+    (run / 'submit-token').write_text('synthetic')
+    for split in ('public', 'private'):
+        (root / f'closed/{split}').mkdir()
+        (root / f'closed/{split}/submit-token').write_text('synthetic')
+    (root / 'case/deploy/agents.py').write_text((root / 'case/deploy/arena.py').read_text())
+    fake_bin = root / 'bin'
+    fake_bin.mkdir()
+    (fake_bin / 'docker').write_text('#!/bin/sh\nexit 0\n')
+    (fake_bin / 'docker').chmod(0o700)
+    credentials = root / 'model.json'
+    credentials.write_text('{}')
+    subprocess.run(['bash', 'case/deploy/e2e.sh', 'run', str(credentials)],
+                   cwd=root, env={**env, 'PATH': str(fake_bin) + os.pathsep + env['PATH']}, check=True)
+    args = json.loads((root / 'capture.json').read_text())
+    assert args[0] == 'run'
+    assert args[args.index('--network') + 1] == 'none'
+    assert args[args.index('--journal-dir') + 1] == str(run / 'agent-journal')
+    assert args[args.index('--round-size') + 1] == str(round_size or 3)
+
+
+def test_legacy_run_directory_is_rejected_before_model_access(installation):
+    root, env = installation
+    credentials = root / 'model.json'
+    credentials.write_text('{}')
+    result = subprocess.run(['bash', 'case/deploy/e2e.sh', 'run', str(credentials)],
+                            cwd=root, env=env, capture_output=True, text=True, check=False)
+    assert result.returncode != 0
+    assert 'isolate the shared journal' in result.stderr
+    assert not (root / 'capture.json').exists()

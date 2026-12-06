@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 499" width="334" height="499" role="img" aria-labelledby="title desc">
+<title id="title">Родословная решений кампании</title>
+<desc id="desc">Стрелки направлены от родителей к потомкам. Синим отмечены финалисты. Поколение вычислено по связям родителей.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#718096"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#17212b">
+<text x="32" y="37" font-size="24" font-weight="600">Родословная решений</text>
+<text x="32" y="64" font-size="14" fill="#52606d">3 предложений · 0 связей · 0 финалиста</text>
+<rect x="32" y="79" width="12" height="12" fill="#e8f0ff" stroke="#315fc4"/>
+<text x="52" y="90" font-size="13">Финалист · стрелка: родитель → потомок</text>
+<text x="32" y="123" font-size="13" fill="#52606d">Поколение 0</text>
+<g class="candidate" data-id="matching">
+<title>matching
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: f9f38778160a692c9985cd7864b56e76bc6969c1f97b098c8ad92e397c813252</title>
+<rect x="32" y="145.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="176.0" font-family="monospace" font-size="13">matching</text>
+<text x="46" y="202.0" font-size="12" fill="#52606d">Предложение 1 · без родителей</text>
+</g>
+<g class="candidate" data-id="boosting">
+<title>boosting
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: e121bc408e69b88720de05dc93f75930c85639cf0877948bd47e8d415f79827d</title>
+<rect x="32" y="253.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="284.0" font-family="monospace" font-size="13">boosting</text>
+<text x="46" y="310.0" font-size="12" fill="#52606d">Предложение 2 · без родителей</text>
+</g>
+<g class="candidate" data-id="transformer">
+<title>transformer
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: 50a047da7d94cddc703ae182e5cc05ad6adff8548d35e64038e947bf18ba51ef</title>
+<rect x="32" y="361.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="392.0" font-family="monospace" font-size="13">transformer</text>
+<text x="46" y="418.0" font-size="12" fill="#52606d">Предложение 3 · без родителей</text>
+</g>
+</g></svg>

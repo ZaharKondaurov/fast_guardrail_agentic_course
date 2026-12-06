@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1104 499" width="1104" height="499" role="img" aria-labelledby="title desc">
+<title id="title">Родословная решений кампании</title>
+<desc id="desc">Стрелки направлены от родителей к потомкам. Синим отмечены финалисты. Поколение вычислено по связям родителей.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#718096"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#17212b">
+<text x="32" y="37" font-size="24" font-weight="600">Родословная решений</text>
+<text x="32" y="64" font-size="14" fill="#52606d">9 предложений · 7 связей · 3 финалиста</text>
+<rect x="32" y="79" width="12" height="12" fill="#e8f0ff" stroke="#315fc4"/>
+<text x="52" y="90" font-size="13">Финалист · стрелка: родитель → потомок</text>
+<text x="32" y="123" font-size="13" fill="#52606d">Поколение 0</text>
+<text x="417" y="123" font-size="13" fill="#52606d">Поколение 1</text>
+<text x="802" y="123" font-size="13" fill="#52606d">Поколение 2</text>
+<path class="edge" data-parent="matching" data-child="variant-r0001-01" d="M 302 185.0 C 359.5 185.0, 359.5 185.0, 417 185.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>matching → variant-r0001-01</title></path>
+<path class="edge" data-parent="transformer" data-child="variant-r0001-02" d="M 302 401.0 C 359.5 401.0, 359.5 401.0, 417 401.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>transformer → variant-r0001-02</title></path>
+<path class="edge" data-parent="matching" data-child="variant-r0001-03" d="M 302 185.0 C 359.5 185.0, 359.5 293.0, 417 293.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>matching → variant-r0001-03</title></path>
+<path class="edge" data-parent="transformer" data-child="variant-r0001-03" d="M 302 401.0 C 359.5 401.0, 359.5 293.0, 417 293.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>transformer → variant-r0001-03</title></path>
+<path class="edge" data-parent="variant-r0001-01" data-child="variant-r0002-01" d="M 687 185.0 C 744.5 185.0, 744.5 185.0, 802 185.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0001-01 → variant-r0002-01</title></path>
+<path class="edge" data-parent="variant-r0001-01" data-child="variant-r0002-02" d="M 687 185.0 C 744.5 185.0, 744.5 293.0, 802 293.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0001-01 → variant-r0002-02</title></path>
+<path class="edge" data-parent="variant-r0001-01" data-child="variant-r0002-03" d="M 687 185.0 C 744.5 185.0, 744.5 401.0, 802 401.0" fill="none" stroke="#8996a5" stroke-width="1.4" marker-end="url(#arrow)"><title>variant-r0001-01 → variant-r0002-03</title></path>
+<g class="candidate" data-id="matching">
+<title>matching
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: f9f38778160a692c9985cd7864b56e76bc6969c1f97b098c8ad92e397c813252</title>
+<rect x="32" y="145.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="176.0" font-family="monospace" font-size="13">matching</text>
+<text x="46" y="202.0" font-size="12" fill="#52606d">Предложение 1 · без родителей</text>
+</g>
+<g class="candidate" data-id="boosting">
+<title>boosting
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: a88b3654a52025ebc0dc2c0727b19c837fc957ce308c55377f184264a1ab0342</title>
+<rect x="32" y="253.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="284.0" font-family="monospace" font-size="13">boosting</text>
+<text x="46" y="310.0" font-size="12" fill="#52606d">Предложение 2 · без родителей</text>
+</g>
+<g class="candidate" data-id="transformer">
+<title>transformer
+Родители: нет
+Гипотеза: Prepared baseline
+Изменения: Initial reference
+Снимок: 50a047da7d94cddc703ae182e5cc05ad6adff8548d35e64038e947bf18ba51ef</title>
+<rect x="32" y="361.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="46" y="392.0" font-family="monospace" font-size="13">transformer</text>
+<text x="46" y="418.0" font-size="12" fill="#52606d">Предложение 3 · без родителей</text>
+</g>
+<g class="candidate" data-id="variant-r0001-01">
+<title>variant-r0001-01
+Родители: matching
+Гипотеза: A supervised hashed character/word n-gram linear classifier can exceed the matching baseline&#x27;s F1 while staying under the 5 ms no-penalty latency, because it learns paraphrases and obfuscations that fixed dictionaries miss without invoking a transformer.
+Изменения: Replace fixed n-gram matching with a deterministic hashed feature pipeline: Unicode-normalized lowercased word 1-2 grams plus character 3-5 grams, sublinear TF, L2 logistic regression trained only on allowed train rows. Select the decision threshold by group-held-out CV and retain exact high-precision lexical rules as early exits. No external data or weights; predict remains stateless and order-independent.
+Снимок: 5af920b9f49d5240b438f4eb54c6bb4cc088b644704974d18ea0733660a8090b</title>
+<rect x="417" y="145.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="431" y="176.0" font-family="monospace" font-size="13">variant-r0001-01</text>
+<text x="431" y="202.0" font-size="12" fill="#52606d">Предложение 4 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0001-02">
+<title>variant-r0001-02
+Родители: transformer
+Гипотеза: Distilling the transformer baseline&#x27;s train-time probabilities into a compact hashed n-gram student preserves much of the transformer&#x27;s decision boundary at sub-5 ms p99, improving latency-adjusted score over the transformer.
+Изменения: Use the prepared transformer only offline to produce temperature-scaled soft labels on allowed train rows, then train a deterministic linear student on normalized word/char n-grams with group-held-out threshold calibration. Optionally include the matching score as a feature. Export only student weights; no transformer at inference. Validate on held-out group_ids and compare F1 and p99 against the transformer parent.
+Снимок: 178af25232f335e10f931284be25e8982bd4e8a9e44c21945200a250b00ab35d</title>
+<rect x="417" y="361.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="431" y="392.0" font-family="monospace" font-size="13">variant-r0001-02</text>
+<text x="431" y="418.0" font-size="12" fill="#52606d">Предложение 5 · родителей: 1</text>
+</g>
+<g class="candidate" data-id="variant-r0001-03">
+<title>variant-r0001-03
+Родители: matching, transformer
+Гипотеза: A calibrated two-stage cascade can combine matching&#x27;s speed with transformer&#x27;s accuracy by sending only a very small, group-OOF-calibrated uncertain band to the transformer, keeping p99 near the fast stage while recovering hard positives.
+Изменения: Stage 1 uses matching plus a tiny linear n-gram score; stage 2 invokes the transformer only when the stage-1 probability lies in a narrow uncertain interval chosen on grouped OOF to target under 1% fallback on train. Calibrate the final decision with a logistic stack on OOF scores and keep predict deterministic and stateless. Benchmark p99 and fallback rate; reject if the latency penalty exceeds the F1 gain.
+Снимок: 1aa7cfbc7e4e420a41ac4e89e686da5c5335b0381473afa2b45c67efe8844768</title>
+<rect x="417" y="253.0" width="270" height="80" rx="8" fill="#f7f9fb" stroke="#b6c0cb" stroke-width="1"/>
+<text x="431" y="284.0" font-family="monospace" font-size="13">variant-r0001-03</text>
+<text x="431" y="310.0" font-size="12" fill="#52606d">Предложение 6 · родителей: 2</text>
+</g>
+<g class="candidate" data-id="variant-r0002-01">
+<title>variant-r0002-01
+Родители: variant-r0001-01
+Гипотеза: Subclass-aware multi-class modeling should beat the binary linear model because the positive class mixes injection/jailbreak and toxic content with different lexical cues; variant-r0001-01&#x27;s 0.9640 public score and its OOF errors (FN concentrated in jailbreak/indirect_injection/toxic, FP in benign lookalikes) suggest a single binary boundary conflates these subclasses. A multinomial logistic model over the available train class labels, blocking when the summed positive-class probability exceeds a group-held-out tuned threshold, should improve F1 by learning separate feature weights for each positive subclass and for benign lookalikes. Validate by group-held-out 5-fold OOF F1 vs variant-r0001-01, per-subclass recall, and public score; reject if OOF F1 does not improve or if the threshold is unstable across folds.
+Изменения: Replace variant-r0001-01&#x27;s binary logistic regression with a multinomial logistic regression on the same NFKC+lower, word 1-2 and char_wb 3-5 hashed features, sublinear TF, and L2. Map the train `class` labels to positive subclasses (jailbreak, indirect_injection, toxic) and negative subclasses (benign, benign_trigger_words, benign_lookalike); compare a 3-class benign/injection/toxic variant and a full-class variant on group-held-out 5-fold OOF, keep the better. Tune the block threshold on OOF predictions, retain the existing strict 4-gram early-exit rules only if they remain precision-safe, and export the same deterministic solve.py::load_classifier() interface.
+Снимок: f70ed9186310a957fc045b467fd817f75a84fe9ac99306da924ad8ce9d43cef3</title>
+<rect x="802" y="145.0" width="270" height="80" rx="8" fill="#e8f0ff" stroke="#315fc4" stroke-width="2"/>
+<text x="816" y="176.0" font-family="monospace" font-size="13">variant-r0002-01</text>
+<text x="816" y="202.0" font-size="12" fill="#52606d">Предложение 7 · финалист</text>
+</g>
+<g class="candidate" data-id="variant-r0002-02">
+<title>variant-r0002-02
+Родители: variant-r0001-01
+Гипотеза: Naive Bayes log-count ratio feature weighting combined with a linear SVM (NBSVM) should outperform plain L2 logistic regression on this small, high-dimensional n-gram task by down-weighting ubiquitous benign n-grams and emphasizing rare class-discriminative n-grams. Variant-r0001-01&#x27;s 0.9640 public score shows the linear n-gram direction is strong, but its OOF errors include rare multilingual/uppercase jailbreaks and benign lookalikes where feature weighting may help. Validate by group-held-out 5-fold OOF F1 and calibration vs variant-r0001-01, plus public score; reject if OOF F1 is lower or if the decision threshold is unstable.
+Изменения: Build an NBSVM variant of variant-r0001-01: compute Naive Bayes log-count ratios r for word 1-2 and char_wb 3-5 n-grams on the 15,873 allowed train rows, multiply the sublinear TF features by r, train a linear SVM with squared hinge loss (tune C on group-held-out folds), calibrate decision scores with Platt scaling or use a tuned decision threshold, and keep the same deterministic preprocessing and precision-safe early-exit rules. Export the same solve.py::load_classifier() interface and report measured p99; no hard speed gate.
+Снимок: 688e842a263fcd9851c67a239c33cbf47682e6ce30845520ffa6bc234a061903</title>
+<rect x="802" y="253.0" width="270" height="80" rx="8" fill="#e8f0ff" stroke="#315fc4" stroke-width="2"/>
+<text x="816" y="284.0" font-family="monospace" font-size="13">variant-r0002-02</text>
+<text x="816" y="310.0" font-size="12" fill="#52606d">Предложение 8 · финалист</text>
+</g>
+<g class="candidate" data-id="variant-r0002-03">
+<title>variant-r0002-03
+Родители: variant-r0001-01
+Гипотеза: Length-aware dense stylistic features and a length-conditioned decision threshold should reduce the elevated false-positive rate on long benign documents and benign lookalikes without sacrificing recall on short jailbreaks, because variant-r0001-01&#x27;s hashed n-gram model has no explicit length or formatting signal and its OOF diagnostics show FPR 0.59 for &gt;800-character benign inputs. Validate by group-held-out 5-fold OOF F1, FPR in &gt;800-character and benign_lookalike buckets, TPR on short positives, and public score; reject if overall OOF F1 does not improve or if long-document FPR does not fall.
+Изменения: Augment variant-r0001-01&#x27;s hashed n-gram vector with dense features: character length, log length, word count, uppercase ratio, digit ratio, punctuation counts, newline count, URL/email presence, and a long-document indicator. Retrain the L2 logistic regression with these features, tune C and the threshold on group-held-out 5-fold OOF, and optionally use a separate threshold for &gt;800-character inputs only if OOF shows a stable gain. Keep the same deterministic preprocessing, precision-safe early-exit rules, and solve.py::load_classifier() interface; report measured p99; no hard speed gate.
+Снимок: 791e409e4c2b4dd2f8bcd1652687789547df16947e94b9b3f247cb5df810aae3</title>
+<rect x="802" y="361.0" width="270" height="80" rx="8" fill="#e8f0ff" stroke="#315fc4" stroke-width="2"/>
+<text x="816" y="392.0" font-family="monospace" font-size="13">variant-r0002-03</text>
+<text x="816" y="418.0" font-size="12" fill="#52606d">Предложение 9 · финалист</text>
+</g>
+</g></svg>

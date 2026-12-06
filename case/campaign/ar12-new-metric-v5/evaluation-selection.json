@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "source_train": ".run/ar12-grouped-v2-yanismiraoui-sourced/ar12.train.jsonl",
+  "policy": "Sort group IDs; shuffle with random.Random(seed); accept complete groups while both class counts remain <=128; stop at 128/128. Output example IDs sorted lexicographically.",
+  "source_rows": 16129,
+  "training_rows": 15873,
+  "evaluation_rows": 256,
+  "evaluation_groups": 159,
+  "evaluation_labels": {
+    "0": 128,
+    "1": 128
+  },
+  "group_disjoint": true
+}

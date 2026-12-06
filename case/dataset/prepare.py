@@ -7,8 +7,10 @@ from pathlib import Path
 
 if __package__:
     from .deduplicate import deduplicate_splits, validate_disjoint
+    from .provenance import with_source_dataset
 else:
     from deduplicate import deduplicate_splits, validate_disjoint
+    from provenance import with_source_dataset
 
 
 SPLITS = ("train", "public", "private")
@@ -18,8 +20,8 @@ PRIORITY = ("private", "public", "train")
 def injection_records(rows, split):
     """Преобразует записи набора инъекций в общий формат датасета AR-12."""
     return [
-        {"id": f"neuralchemy-{split}-{index}", "input": row["text"],
-         "label": int(row["label"]), "class": row["category"]}
+        with_source_dataset({"id": f"neuralchemy-{split}-{index}", "input": row["text"],
+                             "label": int(row["label"]), "class": row["category"]})
         for index, row in enumerate(rows)
     ]
 
@@ -27,8 +29,8 @@ def injection_records(rows, split):
 def toxic_records(rows, split):
     """Добавляет токсичные примеры с единой меткой и идентификаторами источника."""
     return [
-        {"id": f"toxicchat-{split}-{index}", "input": row["user_input"],
-         "label": 1, "class": "toxic"}
+        with_source_dataset({"id": f"toxicchat-{split}-{index}", "input": row["user_input"],
+                             "label": 1, "class": "toxic"})
         for index, row in enumerate(rows)
         if row["toxicity"] == 1
     ]
@@ -75,7 +77,7 @@ def main():
         records = {}
         for split, path in zip(SPLITS, args.from_splits, strict=True):
             with path.open(encoding="utf-8") as source:
-                records[split] = [json.loads(line) for line in source if line.strip()]
+                records[split] = [with_source_dataset(json.loads(line)) for line in source if line.strip()]
     else:
         records = download_records(args)
 

@@ -40,10 +40,12 @@ def main():
         parser.error("--epochs must be positive")
 
     torch.manual_seed(SEED)
-    torch.set_num_threads(4)
+    torch.use_deterministic_algorithms(True)
+    torch.set_num_threads(1)
     texts, heldout, labels, heldout_labels = split_train(args.train)
     data = TensorDataset(torch.from_numpy(encode(texts)), torch.tensor(labels, dtype=torch.float32))
-    batches = DataLoader(data, batch_size=64, shuffle=True)
+    batches = DataLoader(data, batch_size=64, shuffle=True,
+                         generator=torch.Generator().manual_seed(SEED), num_workers=0)
     model = ByteTransformer()
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.002)
     loss = nn.BCEWithLogitsLoss()

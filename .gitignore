@@ -7,8 +7,16 @@ arena/
 *.public.jsonl
 .env
 .uvcache/
+finalists-unpacked/
 .run/
+case/campaign/*/exports/**/*.json
+case/campaign/*/exports/**/*.jsonl
+**/agent_runs/
+**/agent_states/
+**/exports/**/operator/
+**/exports/**/rounds/
 .ruff_cache/
+**/exports/**/*.zip
 .venv/
 case/ways/baseline/boosting/model.joblib
 case/ways/baseline/boosting/catboost.joblib
@@ -19,3 +27,9 @@ case/ways/baseline/.results/
 case/dataset/ar12-pilot-v1/data/
 case/campaign/ar-12-pilot/.run/
 case/dataset/ar12-deduplicated-v2/
+!**/reproducibility.json
+# Трейсы распространяются отдельным архивом, а не через Git.
+/traces/
+/traces.zip
+/traces.zip.sha256
+/traces.zip.*.tmp

@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from time import monotonic
 
-agent_label = ContextVar("agent_label", default=("unattributed", None))
+agent_label: ContextVar[tuple[str, str | None]] = ContextVar("agent_label", default=("unattributed", None))
 ROLE_HEADER = re.compile(r"^ARENA_ROLE: (researcher|reviewer)\s+ARENA_TASK: ([\w.-]{1,100})(?:\s|$)")
 
 
@@ -17,7 +17,7 @@ class UsageLog:
         self.path = path
         self.lock = threading.Lock()
 
-    def write(self, event, started, response=None):
+    def write(self, event, started, response=None, *, seed=None):
         """Добавляет событие с ролью, временем и подтверждённым расходом без текста запроса."""
         role, task = agent_label.get()
         usage = getattr(response, "usage", None)
@@ -29,6 +29,9 @@ class UsageLog:
         if event == "model":
             row["total_tokens"] = tokens if type(tokens) is int and tokens >= 0 else None
             row["generation_id"] = getattr(response, "id", None)
+            row['seed'] = seed
+            row['model'] = getattr(response, 'model', None)
+            row['system_fingerprint'] = getattr(response, 'system_fingerprint', None)
         with self.lock, self.path.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(row) + "\n")
 
@@ -37,8 +40,16 @@ def summarize(directory: Path):
     """Суммирует время и токены по ролям и задачам с отдельным учётом пропусков."""
     groups = {}
     for path in sorted(directory.glob("*.usage.jsonl")):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        for index, line in enumerate(lines):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                if index != len(lines) - 1 or line.endswith('\n'):
+                    raise
+                # A killed writer can leave an unfinished final event; never treat its usage as zero.
+                row = {'role': 'unattributed', 'task': None, 'event': 'model',
+                       'seconds': 0.0, 'total_tokens': None}
             key = (row["role"], row["task"])
             totals = groups.setdefault(key, {
                 "role": key[0], "task": key[1], "calls": 0, "known_tokens": 0,

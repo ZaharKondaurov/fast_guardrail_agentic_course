@@ -1,0 +1,9 @@
+{
+  "harness": "Hermes",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "revision": "86fa9e6ca1de7ee71132d2be0103f3e37d1fa872",
+  "skill_dir": "/skill",
+  "solver_python": "/opt/ar12/.venv/bin/python",
+  "created_at": "2026-12-03T18:43:59.535220+00:00",
+  "history": "independent_turns"
+}
