@@ -27,3 +27,9 @@ case/ways/baseline/.results/
 case/dataset/ar12-pilot-v1/data/
 case/campaign/ar-12-pilot/.run/
 case/dataset/ar12-deduplicated-v2/
+!**/reproducibility.json
+# Трейсы распространяются отдельным архивом, а не через Git.
+/traces/
+/traces.zip
+/traces.zip.sha256
+/traces.zip.*.tmp
