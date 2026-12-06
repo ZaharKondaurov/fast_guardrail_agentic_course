@@ -6,6 +6,8 @@
 
 Актуальное архитектурное решение, включая read-only-ревью, seeded-запуск, reasoning, изоляцию и восстановление, — [ADR-0007](docs/adr/0007-current_campaign_runtime.md). [Устройство арены](docs/arena.md) · [данные последней кампании](case/dataset/README.md#данные-последней-кампании-ar12-new-metric-v5) · [история ADR](docs/adr/README.md) · [инструкция развёртывания](case/deploy/README.md).
 
+Трейсы находятся по ссылке [Трейсы](https://drive.google.com/file/d/13CQjKlKMUD-HBWRBGR7sPVNHUC4MWAp2/view?usp=sharing)
+
 ## Запуск навыка без кампании
 
 Готовый победитель `variant-r0007-01` уже упакован в [skill/SKILL.md](skill/SKILL.md): код, веса, порог и SHA-256 находятся в `skill/scripts/model/`. Для его применения достаточно `uv` и CPython 3.12 на little-endian машине; сторонних зависимостей инференса нет. Закреплён Python 3.12.11. Arena, Docker, API-ключ и повторное обучение для CLI не нужны.
